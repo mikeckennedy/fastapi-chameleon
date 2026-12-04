@@ -17,15 +17,9 @@ global_init(
 
 Call this once at startup, pointing it at the folder that holds your `*.pt` templates. Template paths used elsewhere (in [template()](template.md#fastapi_chameleon.template), [response()](response.md#fastapi_chameleon.response), [not_found()](not_found.md#fastapi_chameleon.not_found), and [generic_error()](generic_error.md#fastapi_chameleon.generic_error)) are resolved relative to this folder. Call it before the modules that define decorated views are imported, so that template name inference sees the right folder.
 
-## Examples
+## Example
 
-``` python
-from pathlib import Path
-import fastapi_chameleon
-```
-
-    templates = Path(__file__).resolve().parent / 'templates'
-    fastapi_chameleon.global_init(templates, auto_reload=dev_mode)
+\`\`\`python
 
 
 ## Parameters

@@ -7,7 +7,7 @@ Decorate a FastAPI view to render its return value through a Chameleon template.
 Usage
 
 ``` python
-template(template_file: Optional[Union[Callable[..., R], str]] = None, mimetype: str = 'text/html') -> Callable[[Callable[P, R]], Callable[P, R]]
+template(template_file: Optional[Union[Callable[..., R], str]] = None, mimetype: str = "text/html") -> Callable[[Callable[P, R]], Callable[P, R]]
  
 template(f: Callable[P, R]) -> Callable[P, R]
 ```
@@ -25,14 +25,9 @@ When no template file is given, the name is inferred as `{module}/{function}` un
 
 The decorated view should return a `dict` (used as the template's variables). If it returns a `fastapi.Response` instead, the template is skipped and the response is passed through unchanged. Returning anything else raises [FastAPIChameleonException](exceptions.FastAPIChameleonException.md#fastapi_chameleon.exceptions.FastAPIChameleonException).
 
-## Examples
+## Example
 
-``` python
-@app.get('/')
-@fastapi_chameleon.template('home/index.pt')
-def index():
-    return {'title': 'Home'}
-```
+\`\`\`python
 
 
 ## Parameters

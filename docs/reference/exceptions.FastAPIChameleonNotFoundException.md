@@ -15,14 +15,9 @@ exceptions.FastAPIChameleonNotFoundException(
 
 Raised by [not_found()](not_found.md#fastapi_chameleon.not_found) and caught by the [template()](template.md#fastapi_chameleon.template) decorator, which renders `template_file` with an HTTP 404 status. You normally raise it indirectly via [not_found()](not_found.md#fastapi_chameleon.not_found) rather than constructing it yourself.
 
-## Examples
+## Example
 
-``` python
-try:
-    fastapi_chameleon.not_found('errors/custom_404.pt')
-except FastAPIChameleonNotFoundException as e:
-    assert e.template_file == 'errors/custom_404.pt'
-```
+\`\`\`python
 
 
 ## Attributes

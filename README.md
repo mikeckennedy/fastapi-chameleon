@@ -7,6 +7,8 @@
 
 Adds integration of the [Chameleon template language](https://chameleon.readthedocs.io/) to [FastAPI](https://fastapi.tiangolo.com/). If you are interested in Jinja instead, see the sister project: [github.com/AGeekInside/fastapi-jinja](https://github.com/AGeekInside/fastapi-jinja).
 
+**Consider chameleon-rs.** This project is still maintained and works as it always has, but we now recommend [chameleon-rs](https://github.com/mikeckennedy/chameleon-rs) for new and existing apps. It runs the same Chameleon templates several times faster, fixes a number of long-standing Chameleon bugs, and includes this package's functionality as `chameleon_rs.fastapi`. If you'd rather not change your code, a single `chameleon_rs.compat.install()` call at startup runs your existing `fastapi_chameleon` app on chameleon-rs.
+
 **Documentation:** full docs and a per-function API reference live at [mkennedy.codes/docs/fastapi-chameleon](https://mkennedy.codes/docs/fastapi-chameleon/). For AI coding tools there is an [llms.txt](https://mkennedy.codes/docs/fastapi-chameleon/llms.txt) index, a complete [llms-full.txt](https://mkennedy.codes/docs/fastapi-chameleon/llms-full.txt), and an [Agent Skill](https://mkennedy.codes/docs/fastapi-chameleon/skills.html).
 
 The user guide, in reading order:

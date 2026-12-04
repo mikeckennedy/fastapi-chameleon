@@ -13,17 +13,9 @@ not_found(four04template_file="errors/404.pt")
 
 Call this from inside a [template()](template.md#fastapi_chameleon.template)-decorated view when a resource cannot be found. It raises an exception that the decorator catches and turns into an HTTP 404 response rendered from `four04template_file`. This function never returns normally.
 
-## Examples
+## Example
 
-``` python
-@app.get('/items/{item_id}')
-@fastapi_chameleon.template('catalog/item.pt')
-def item(item_id: int):
-    item = repo.get(item_id)
-    if not item:
-        fastapi_chameleon.not_found()
-    return {'item': item}
-```
+\`\`\`python
 
 
 ## Parameters

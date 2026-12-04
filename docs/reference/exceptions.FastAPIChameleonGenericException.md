@@ -15,14 +15,9 @@ exceptions.FastAPIChameleonGenericException(
 
 Raised by [generic_error()](generic_error.md#fastapi_chameleon.generic_error) and caught by the [template()](template.md#fastapi_chameleon.template) decorator, which renders `template_file` with the chosen `status_code`. You normally raise it indirectly via [generic_error()](generic_error.md#fastapi_chameleon.generic_error) rather than constructing it yourself.
 
-## Examples
+## Example
 
-``` python
-try:
-    fastapi_chameleon.generic_error('errors/403.pt', 403, template_data={'user': user})
-except FastAPIChameleonGenericException as e:
-    assert e.status_code == 403 and e.template_data == {'user': user}
-```
+\`\`\`python
 
 
 ## Attributes
