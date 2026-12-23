@@ -47,7 +47,6 @@ dev = [
     "pytest",
     "ty",
     "pyrefly",
-    "great-docs; python_version >= '3.11'",
 ]
 
 [project.urls]
@@ -67,8 +66,7 @@ exclude = [
     "/tests",
     "/example",
     "/docs",
-    "/user_guide",
-    "/skills",
+    "/docs-source",
     "/scripts",
     "/.vscode",
     "/.tally-config.toml",

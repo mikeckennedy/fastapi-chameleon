@@ -8,8 +8,7 @@ Throughout this guide we will build a small site for a secondhand bookshop calle
 
 If Jinja is your template language of choice, the sister project [fastapi-jinja](https://github.com/AGeekInside/fastapi-jinja) has the same shape and the same decorator-first design. Everything here will feel familiar there.
 
-
-# Install
+## Install
 
 ``` bash
 uv add fastapi-chameleon
@@ -19,8 +18,7 @@ pip install fastapi-chameleon
 
 Python 3.10 or newer. The package depends on exactly two things, `fastapi` and `chameleon`, and nothing else. You also need an ASGI server such as `uvicorn` to actually serve requests.
 
-
-# A first page
+## A first page
 
 Two files are enough to open the shop. The template folder is handed to [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) once, and from then on every template path you write is relative to it.
 
@@ -69,8 +67,7 @@ if __name__ == '__main__':
 
 Run it with `python main.py` or `uvicorn main:app` and open `http://127.0.0.1:8000`. Both commands work here for a reason worth noticing: [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) runs at import time, before the decorated view is defined. Keep that order and the package never surprises you.
 
-
-# What you get back
+## What you get back
 
 The decorated function no longer returns a dict. It returns a `fastapi.Response` carrying a `200` status, a `text/html` content type, and this body:
 
@@ -95,8 +92,7 @@ Two details in that example are small now and important later:
 - **Decorator order.** The route decorator `@app.get(...)` is on the outside. `@fastapi_chameleon.template(...)` sits directly on the function. FastAPI must see the already-decorated view.
 - **`auto_reload=True`.** Chameleon compiles templates once and caches them, which is what you want in production. While you are editing templates every thirty seconds, you want them re-read. This flag is the switch. See [Configuration](configuration.md).
 
-
-# Where to go next
+## Where to go next
 
 The rest of the guide follows the shop as it grows.
 

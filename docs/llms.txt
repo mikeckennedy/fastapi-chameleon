@@ -26,6 +26,6 @@
 #### Exceptions
 > Exception types raised by the library (the error helpers raise these internally).
 
-- [exceptions.FastAPIChameleonException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonException.html)
-- [exceptions.FastAPIChameleonNotFoundException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonNotFoundException.html)
-- [exceptions.FastAPIChameleonGenericException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonGenericException.html)
+- [exceptions.FastAPIChameleonException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonException.html): Base class for every error raised by fastapi-chameleon
+- [exceptions.FastAPIChameleonNotFoundException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonNotFoundException.html): Signals a 404 response from inside a decorated view
+- [exceptions.FastAPIChameleonGenericException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonGenericException.html): Signals an arbitrary error response from inside a decorated view

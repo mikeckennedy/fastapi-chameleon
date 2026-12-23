@@ -136,3 +136,6 @@ dmypy.json
 
 # rumdl (markdown linter) cache
 .rumdl_cache/
+/docs-source/_quarto/
+/docs-source/_site/
+/docs-source/.cache/

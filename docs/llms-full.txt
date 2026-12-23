@@ -8,9 +8,11 @@ This is the API documentation for the fastapi_chameleon library.
 Point the library at your Chameleon templates folder once at app startup.
 
 
-global_init(template_folder: str | ForwardRef('os.PathLike[str]'), auto_reload: bool = False, cache_init: bool = True) -> None
+global_init(template_folder: Union[str, os.PathLike[str]], auto_reload: bool = False, cache_init: bool = True) -> None
 
 Initialize the Chameleon template engine for your app.
+
+::: {.doc-text}
 
 Call this once at startup, pointing it at the folder that holds your ``*.pt``
 templates. Template paths used elsewhere (in ``template()``, ``response()``,
@@ -18,22 +20,44 @@ templates. Template paths used elsewhere (in ``template()``, ``response()``,
 Call it before the modules that define decorated views are imported, so that
 template name inference sees the right folder.
 
-Example::
+Example:
 
-    from pathlib import Path
-    import fastapi_chameleon
+```python
+from pathlib import Path
+import fastapi_chameleon
+```
 
     templates = Path(__file__).resolve().parent / 'templates'
     fastapi_chameleon.global_init(templates, auto_reload=dev_mode)
+:::
 
-:param template_folder: Path to the folder containing your Chameleon templates, as a
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template_folder]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Union[str, os.PathLike[str]]]{.doc-parameter-annotation}</code>
+
+:   Path to the folder containing your Chameleon templates, as a
     ``str`` or any ``os.PathLike`` such as ``pathlib.Path``.
-:param bool auto_reload: Reload templates from disk when they change. Handy in
+
+<code>[auto_reload]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [bool]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[False]{.va}]{.doc-parameter-default}</code>
+
+:   Reload templates from disk when they change. Handy in
     development; leave ``False`` in production. Defaults to ``False``.
-:param bool cache_init: When ``True`` (the default), a second call is a no-op once
+
+<code>[cache_init]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [bool]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[True]{.va}]{.doc-parameter-default}</code>
+
+:   When ``True`` (the default), a second call is a no-op once
     the engine is already initialized. Pass ``False`` to force re-initialization
     (for example, to switch template folders in tests).
-:raises FastAPIChameleonException: If ``template_folder`` is empty or is not a directory.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [FastAPIChameleonException]{.doc-parameter-annotation}</code>
+
+:   If ``template_folder`` is empty or is not a directory.
+:::
 
 
 ## Rendering views
@@ -41,15 +65,20 @@ Example::
 Decorate FastAPI view functions to render templates, or build a response directly.
 
 
-template(template_file: Callable[..., ~R] | str | None = None, mimetype: str = 'text/html')
+template(template_file: Optional[Union[Callable[..., R], str]] = None, mimetype: str = 'text/html') -> Callable[[Callable[P, R]], Callable[P, R]]
+template(f: Callable[P, R]) -> Callable[P, R]
 
 Decorate a FastAPI view to render its return value through a Chameleon template.
 
-Works on both sync and async view functions, and can be used three ways::
+::: {.doc-text}
 
-    @template('home/index.pt')   # explicit template file
-    @template()                  # infer the template name
-    @template                    # bare form, also infers the name
+Works on both sync and async view functions, and can be used three ways:
+
+```python
+@template('home/index.pt')   # explicit template file
+@template()                  # infer the template name
+@template                    # bare form, also infers the name
+```
 
 When no template file is given, the name is inferred as ``{module}/{function}``
 under the template folder (the module's last dotted segment and the view's name),
@@ -60,41 +89,94 @@ it returns a ``fastapi.Response`` instead, the template is skipped and the respo
 is passed through unchanged. Returning anything else raises
 ``FastAPIChameleonException``.
 
-Example::
+Example:
 
-    @app.get('/')
-    @fastapi_chameleon.template('home/index.pt')
-    def index():
-        return {'title': 'Home'}
+```python
+@app.get('/')
+@fastapi_chameleon.template('home/index.pt')
+def index():
+    return {'title': 'Home'}
+```
+:::
 
-:param template_file: The Chameleon template file (path relative to the template
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template_file]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[Union[Callable[..., R], str]]]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   The Chameleon template file (path relative to the template
     folder). Omit it (or pass ``None``) to infer the name from the view. In the bare
     ``@template`` form this argument receives the view function itself.
-:param str mimetype: The response media type. Defaults to ``text/html``.
-:return: The decorated view (bare form) or a decorator to apply to the view.
 
-response(template_file: str, mimetype: str = 'text/html', status_code: int = 200, **template_data) -> starlette.responses.Response
+<code>[mimetype]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[&quot;text/html&quot;]{.st}]{.doc-parameter-default}</code>
+
+:   The response media type. Defaults to ``text/html``.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code></code>
+
+:   The decorated view (bare form) or a decorator to apply to the view.
+:::
+
+response(template_file: str, mimetype: str = 'text/html', status_code: int = 200, **template_data) -> fastapi.Response
 
 Render a template and return it as a FastAPI response directly.
+
+::: {.doc-text}
 
 Use this when you want a rendered ``Response`` without the ``template()``
 decorator, for example to return a fully-formed response from a view that does
 its own branching. Requires ``global_init()`` to have been called first.
 
-Example::
+Example:
 
-    @app.get('/sitemap.xml')
-    def sitemap():
-        return fastapi_chameleon.response('seo/sitemap.pt', mimetype='application/xml', urls=load_urls())
+```python
+@app.get('/sitemap.xml')
+def sitemap():
+    return fastapi_chameleon.response('seo/sitemap.pt', mimetype='application/xml', urls=load_urls())
+```
+:::
 
-:param str template_file: The Chameleon template file to render (path relative to
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template_file]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The Chameleon template file to render (path relative to
     the template folder, ``*.pt``).
-:param str mimetype: The response media type. Defaults to ``text/html``.
-:param int status_code: The HTTP status code for the response. Defaults to ``200``.
-:param template_data: Keyword arguments passed through to the template as variables.
-:return: A ``fastapi.Response`` containing the rendered template, with the given
+
+<code>[mimetype]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[&quot;text/html&quot;]{.st}]{.doc-parameter-default}</code>
+
+:   The response media type. Defaults to ``text/html``.
+
+<code>[status_code]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[200]{.dv}]{.doc-parameter-default}</code>
+
+:   The HTTP status code for the response. Defaults to ``200``.
+
+<code>[template_data]{.doc-parameter-name}[=]{.doc-parameter-default-sep .op}[{}]{.doc-parameter-default}</code>
+
+:   Keyword arguments passed through to the template as variables.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [fastapi.Response]{.doc-parameter-annotation}</code>
+
+:   A ``fastapi.Response`` containing the rendered template, with the given
     media type and status code.
-:raises FastAPIChameleonException: If ``global_init()`` has not been called.
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [FastAPIChameleonException]{.doc-parameter-annotation}</code>
+
+:   If ``global_init()`` has not been called.
+:::
 
 
 ## Error responses
@@ -106,48 +188,90 @@ not_found(four04template_file: str = 'errors/404.pt') -> NoReturn
 
 Short-circuit the current view and render a friendly 404 page.
 
+::: {.doc-text}
+
 Call this from inside a ``template()``-decorated view when a resource cannot be
 found. It raises an exception that the decorator catches and turns into an HTTP
 404 response rendered from ``four04template_file``. This function never returns
 normally.
 
-Example::
+Example:
 
-    @app.get('/items/{item_id}')
-    @fastapi_chameleon.template('catalog/item.pt')
-    def item(item_id: int):
-        item = repo.get(item_id)
-        if not item:
-            fastapi_chameleon.not_found()
-        return {'item': item}
+```python
+@app.get('/items/{item_id}')
+@fastapi_chameleon.template('catalog/item.pt')
+def item(item_id: int):
+    item = repo.get(item_id)
+    if not item:
+        fastapi_chameleon.not_found()
+    return {'item': item}
+```
+:::
 
-:param str four04template_file: The template to render for the 404 response (path
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[four04template_file]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [[&quot;errors/404.pt&quot;]{.st}]{.doc-parameter-default}</code>
+
+:   The template to render for the 404 response (path
     relative to the template folder). Defaults to ``errors/404.pt``.
-:raises FastAPIChameleonNotFoundException: Always; this is how the 404 is signalled
-    to the decorator.
+:::
 
-generic_error(template_file: str, status_code: int, template_data: dict | None = None) -> NoReturn
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [FastAPIChameleonNotFoundException]{.doc-parameter-annotation}</code>
+
+:   Always; this is how the 404 is signalled
+    to the decorator.
+:::
+
+generic_error(template_file: str, status_code: int, template_data: Optional[dict] = None) -> NoReturn
 
 Short-circuit the current view and render an error page with a custom status code.
+
+::: {.doc-text}
 
 Like ``not_found()``, but for any error: call it from inside a
 ``template()``-decorated view to render ``template_file`` with the HTTP
 ``status_code`` you choose (for example ``401`` or ``500``). The decorator catches
 the raised exception and builds the response. This function never returns normally.
 
-Example::
+Example:
 
-    if not user.is_admin:
-        fastapi_chameleon.generic_error('errors/403.pt', 403, template_data={'user': user})
+```python
+if not user.is_admin:
+    fastapi_chameleon.generic_error('errors/403.pt', 403, template_data={'user': user})
+```
+:::
 
-:param str template_file: The error template to render (path relative to the
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[template_file]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The error template to render (path relative to the
     template folder).
-:param int status_code: The HTTP status code to return (for example
+
+<code>[status_code]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The HTTP status code to return (for example
     ``fastapi.status.HTTP_401_UNAUTHORIZED``).
-:param dict template_data: Optional variables passed to the template. Defaults to
+
+<code>[template_data]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [dict]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   Optional variables passed to the template. Defaults to
     ``None`` (an empty context).
-:raises FastAPIChameleonGenericException: Always; this is how the error is signalled
+:::
+
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [FastAPIChameleonGenericException]{.doc-parameter-annotation}</code>
+
+:   Always; this is how the error is signalled
     to the decorator.
+:::
 
 
 ## Exceptions
@@ -155,66 +279,100 @@ Example::
 Exception types raised by the library (the error helpers raise these internally).
 
 
-FastAPIChameleonException
+FastAPIChameleonException()
 
 Base class for every error raised by fastapi-chameleon.
+
+::: {.doc-text}
 
 Raised directly for configuration and rendering problems, such as calling
 ``global_init()`` with a missing or invalid template folder, rendering before
 ``global_init()`` has run, or returning an unsupported type from a decorated view.
 The control-flow exceptions below subclass it, so catching this type catches them all.
 
-Example::
+Example:
 
-    try:
-        fastapi_chameleon.global_init(settings.template_folder)
-    except FastAPIChameleonException as e:
-        raise SystemExit(f'Template folder problem: {e}')
+```python
+try:
+    fastapi_chameleon.global_init(settings.template_folder)
+except FastAPIChameleonException as e:
+    raise SystemExit(f'Template folder problem: {e}')
+```
+:::
 
-FastAPIChameleonNotFoundException(message: str | None = None, four04template_file: str = 'errors/404.pt')
+FastAPIChameleonNotFoundException(message: Optional[str] = None, four04template_file: str = 'errors/404.pt')
 
 Signals a 404 response from inside a decorated view.
+
+::: {.doc-text}
 
 Raised by ``not_found()`` and caught by the ``template()`` decorator, which renders
 ``template_file`` with an HTTP 404 status. You normally raise it indirectly via
 ``not_found()`` rather than constructing it yourself.
 
-Example::
+Example:
 
-    try:
-        fastapi_chameleon.not_found('errors/custom_404.pt')
-    except FastAPIChameleonNotFoundException as e:
-        assert e.template_file == 'errors/custom_404.pt'
+```python
+try:
+    fastapi_chameleon.not_found('errors/custom_404.pt')
+except FastAPIChameleonNotFoundException as e:
+    assert e.template_file == 'errors/custom_404.pt'
+```
+:::
 
-:ivar template_file: The template to render for the 404 response (the constructor
+## Attributes {.doc-attributes}
+
+::: {.doc-definition-items}
+<code>[template_file]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The template to render for the 404 response (the constructor
     accepts it as ``four04template_file``).
-:vartype template_file: str
-:ivar message: The optional human-readable message describing the error.
-:vartype message: Optional[str]
 
-FastAPIChameleonGenericException(template_file: str, status_code: int, message: str | None = None, template_data: dict | None = None)
+<code>[message]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation}</code>
+
+:   The optional human-readable message describing the error.
+:::
+
+FastAPIChameleonGenericException(template_file: str, status_code: int, message: Optional[str] = None, template_data: Optional[dict] = None)
 
 Signals an arbitrary error response from inside a decorated view.
+
+::: {.doc-text}
 
 Raised by ``generic_error()`` and caught by the ``template()`` decorator, which
 renders ``template_file`` with the chosen ``status_code``. You normally raise it
 indirectly via ``generic_error()`` rather than constructing it yourself.
 
-Example::
+Example:
 
-    try:
-        fastapi_chameleon.generic_error('errors/403.pt', 403, template_data={'user': user})
-    except FastAPIChameleonGenericException as e:
-        assert e.status_code == 403 and e.template_data == {'user': user}
+```python
+try:
+    fastapi_chameleon.generic_error('errors/403.pt', 403, template_data={'user': user})
+except FastAPIChameleonGenericException as e:
+    assert e.status_code == 403 and e.template_data == {'user': user}
+```
+:::
 
-:ivar template_file: The template to render for the error response.
-:vartype template_file: str
-:ivar status_code: The HTTP status code to return.
-:vartype status_code: int
-:ivar message: The optional human-readable message describing the error.
-:vartype message: Optional[str]
-:ivar template_data: Optional variables passed to the template when rendering.
-:vartype template_data: Optional[dict]
+## Attributes {.doc-attributes}
+
+::: {.doc-definition-items}
+<code>[template_file]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   The template to render for the error response.
+
+<code>[status_code]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int]{.doc-parameter-annotation}</code>
+
+:   The HTTP status code to return.
+
+<code>[message]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[str]]{.doc-parameter-annotation}</code>
+
+:   The optional human-readable message describing the error.
+
+<code>[template_data]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [Optional[dict]]{.doc-parameter-annotation}</code>
+
+:   Optional variables passed to the template when rendering.
+:::
+
 
 
 ----------------------------------------------------------------------

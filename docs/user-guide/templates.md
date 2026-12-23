@@ -4,8 +4,7 @@ Chameleon templates are HTML files that happen to be alive. Open one in a browse
 
 If you have used Zope Page Templates or Pyramid, this is the TAL and METAL you already know. If you are arriving from Jinja or Django, the first thing to unlearn is `{% %}` and `{ }`. Chameleon has neither. Interpolation is `${expr}`, and loops and conditions are `tal:` attributes. After about an hour the syntax stops feeling foreign and starts feeling like your HTML got a promotion.
 
-
-# Interpolation and expressions
+## Interpolation and expressions
 
 Anything inside `${ }` is a Python expression, evaluated against the dict your view returned:
 
@@ -22,8 +21,7 @@ Output is HTML-escaped by default, so a book title containing `<script>` is disp
 <div tal:content="structure: raw_html"></div>
 ```
 
-
-# TAL attributes
+## TAL attributes
 
 Here is the catalog page for Shelf Life, built from the handful of attributes that do most of the work:
 
@@ -52,8 +50,7 @@ Notice the placeholder text inside `tal:content` and `tal:replace`. It is what a
 
 The full language is in the [Chameleon reference](https://chameleon.readthedocs.io/en/latest/reference.html).
 
-
-# Shared layouts with METAL
+## Shared layouts with METAL
 
 Every page in the shop shares a header, a footer, and a stylesheet link. METAL macros are how Chameleon does what Jinja calls template inheritance: the layout defines a macro with named slots, and each page fills them in.
 
@@ -71,17 +68,16 @@ Every page in the shop shares a header, a footer, and a stylesheet link. METAL m
 **`templates/home/index.pt`**
 
 ``` html
-
+<div metal:use-macro="load: ../shared/layout.pt">
   <div metal:fill-slot="content">
     <h1>${title}</h1>
   </div>
-
+</div>
 ```
 
 The `load:` expression resolves the layout relative to the current template file. The variables the view returned, `title` here, are visible inside the layout as well as the page, so the layout can set the browser tab title without any extra plumbing.
 
-
-# Project layout
+## Project layout
 
 A folder structure that works well, and that the template name inference expects:
 
@@ -102,12 +98,10 @@ my_app/
 
 Both `.pt` and `.html` extensions work and Chameleon treats them identically. `.pt` announces "this is a page template" to anyone browsing the repo. `.html` gets syntax highlighting everywhere without configuration. The inference prefers `.html` and falls back to `.pt`, so pick one convention per project and stay with it. Explicit template names can use either.
 
-
-# Editing templates while the server runs
+## Editing templates while the server runs
 
 Chameleon compiles each template to Python once and keeps the compiled version. That is fast, and it is also why your first edit to a template appears to do nothing. Pass `auto_reload=True` to [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) during development and edits are picked up on the next request without a restart. Leave it off in production. See [Configuration](configuration.md).
 
-
-# A note on undefined variables
+## A note on undefined variables
 
 Reference a variable the view did not return and Chameleon raises `NameError` at render time, naming the missing variable. FastAPI turns that into a `500`. It is the most common template error there is, and [Troubleshooting](troubleshooting.md) has the full catalogue of what can go wrong and what each message means.

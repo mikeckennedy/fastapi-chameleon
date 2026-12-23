@@ -348,7 +348,7 @@ PRs and issues are welcome at [github.com/mikeckennedy/fastapi-chameleon](https:
 git clone https://github.com/mikeckennedy/fastapi-chameleon.git
 cd fastapi-chameleon
 python -m venv venv && source venv/bin/activate
-pip install -e ".[dev]"   # pytest + ty + pyrefly (+ great-docs on Python 3.11+)
+pip install -e ".[dev]"   # pytest + ty + pyrefly
 pytest
 ```
 
@@ -361,7 +361,7 @@ pyrefly check fastapi_chameleon
 pytest
 ```
 
-(The `requirements-dev.txt` file additionally pulls in `great-docs`, `uvicorn`, and `hatchling` for building the documentation site and the package.)
+(The `requirements-dev.txt` file additionally pulls in `uvicorn` and `hatchling` for running the example and building the package. `scripts/build_docs.py` builds the documentation site with the latest Great Docs, which it runs with `uvx`.)
 
 ## License
 

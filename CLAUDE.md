@@ -19,8 +19,8 @@ ruff check .                          # lint (config: ruff.toml — 120 cols, si
 ruff format .                         # format
 venv/bin/ty check fastapi_chameleon   # type-check (pyrefly is also installed but not yet configured)
 
-venv/bin/python scripts/build_docs.py # build docs site (default VS Code build task; must use the venv python — it finds great-docs next to sys.executable)
-venv/bin/great-docs preview           # live docs preview
+GH_TOKEN=$(gh auth token) venv/bin/python scripts/build_docs.py # build docs site with the latest Great Docs, through uvx (default VS Code build task)
+uvx --python 3.14 --from great-docs@latest --with-editable . great-docs preview --config docs-source/great-docs.yml  # live docs preview
 venv/bin/python scripts/serve_docs.py # production-faithful preview at http://127.0.0.1:8099/docs/fastapi-chameleon/
 
 python example/example_app.py         # demo app on 127.0.0.1:8000 (must run as a script — global_init() is inside main(), so the uvicorn CLI won't work)
@@ -48,11 +48,11 @@ Tests call decorated view functions directly (via `asyncio.run()` for async) and
 
 Docs are built with Great Docs (Quarto-based) in a three-layer flow; getting this wrong wastes work:
 
-1. **`great-docs.yml`** — the ONLY hand-edited docs config (site identity, API reference structure, SEO). Its inline comments document load-bearing gotchas (e.g. `site_url` must keep its trailing slash; `seo.canonical.base_url` must be pinned separately). Preserve them.
-2. **`great-docs/`** — ephemeral, gitignored build workspace. Never hand-edit anything in it (including `_quarto.yml`); it is regenerated on every build.
-3. **`docs/`** — committed mirror of `great-docs/_site/`, served by nginx at https://mkennedy.codes/docs/fastapi-chameleon/. It is build OUTPUT — never edit by hand; regenerate with `scripts/build_docs.py` (which deletes and recreates it).
+1. **`docs-source/`** — `great-docs.yml`, `user_guide/` and `skills/`. `great-docs.yml` is the ONLY hand-edited docs config (site identity, API reference structure, SEO). Its inline comments document load-bearing gotchas (e.g. `site_url` must keep its trailing slash; `seo.canonical.base_url` must be pinned separately). Preserve them.
+2. **`docs-source/_quarto/` and `docs-source/_site/`** — ephemeral, gitignored build output. Never hand-edit anything in them (including `_quarto.yml`); they are regenerated on every build.
+3. **`docs/`** — committed mirror of `docs-source/_site/`, served by nginx at https://mkennedy.codes/docs/fastapi-chameleon/. It is build OUTPUT — never edit by hand; regenerate with `scripts/build_docs.py` (which deletes and recreates it, then puts `...` back in types such as `Callable[..., R]`, where Pandoc makes it one `…` character). Give it a GitHub token (`GH_TOKEN=$(gh auth token)`): the changelog page and version badge come from GitHub Releases, and when the anonymous API limit is used up Great Docs leaves them out and still reports success. The script fails if the changelog page is missing.
 
-API reference content comes from runtime introspection of Sphinx-style (`:param:`/`:return:`) docstrings in `engine.py` and `exceptions.py` — the package must import cleanly for the build to be accurate. To add a public function to the docs: write its docstring, add it to the `reference:` block in `great-docs.yml`, rebuild. Names in that block resolve against the package's `__all__`; symbols not re-exported there need a module-relative path (e.g. `exceptions.FastAPIChameleonException`). The changelog is generated from GitHub Releases — never hand-edit `docs/changelog.md`.
+API reference content comes from runtime introspection of Sphinx-style (`:param:`/`:return:`) docstrings in `engine.py` and `exceptions.py` — the package must import cleanly for the build to be accurate. To add a public function to the docs: write its docstring, add it to the `reference:` block in `docs-source/great-docs.yml`, rebuild. Names in that block resolve against the package's `__all__`; symbols not re-exported there need a module-relative path (e.g. `exceptions.FastAPIChameleonException`). The changelog is generated from GitHub Releases — never hand-edit `docs/changelog.md`.
 
 ## Style
 

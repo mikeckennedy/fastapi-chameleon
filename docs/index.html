@@ -2,12 +2,17 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<style>html:not(.theme-loaded){visibility:hidden}html:not(.theme-loaded) body{visibility:hidden;opacity:0}</style>
+<noscript><style>html:not(.theme-loaded),html:not(.theme-loaded) body{visibility:visible!important;opacity:1!important}</style></noscript>
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Adds integration of the Chameleon template language to FastAPI.">
 
-<title>FastAPI Chameleon | FastAPI Chameleon</title>
+<title>FastAPI Chameleon</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "FastAPI Chameleon", "description": "Adds integration of the Chameleon template language to FastAPI.", "codeRepository": "https://github.com/mikeckennedy/fastapi-chameleon", "license": "https://opensource.org/licenses/MIT", "url": "https://mkennedy.codes/docs/fastapi-chameleon", "documentation": "https://mkennedy.codes/docs/fastapi-chameleon", "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"}}</script>
+<meta property="og:type" content="website">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -78,10 +83,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-61b5104ea314f6ccb208a3178bcca482.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-80fa9186231ac81bbb96b2930892fdc2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -111,42 +116,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <script async="" src="https://uma.mkennedy.codes/script.js" data-website-id="fc9b6770-3b44-4073-944e-4a4f0e79f66a"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'termshow.css'}));</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox.js';s.defer=true;document.head.appendChild(s);})();</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox-compare.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox-compare.js';s.defer=true;document.head.appendChild(s);})();</script>
-<script>document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:(document.querySelector('meta[name="quarto:offset"]')||{content:''}).content+'gd-lightbox-annotate.css'}));</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'gd-lightbox-annotate.js';s.defer=true;document.head.appendChild(s);})();</script>
-<script src="theme-init.js"></script>
+<link rel="stylesheet" href="./gd-lightbox.css">
+<script defer="" src="./gd-lightbox.js"></script>
+<link rel="stylesheet" href="./gd-lightbox-compare.css">
+<script defer="" src="./gd-lightbox-compare.js"></script>
+<link rel="stylesheet" href="./gd-lightbox-annotate.css">
+<script defer="" src="./gd-lightbox-annotate.js"></script>
+<meta name="gd-wide-layout" data-default="normal" data-min-viewport="1600">
+<style id="gd-wide-layout-vars">:root{--gd-wide-content-scale:1.5;--gd-wide-sidebar-scale:1.2;}</style>
+<script src="./theme-init.js"></script>
+<style>:root{--gd-nav-prefix-api:"API";--gd-nav-prefix-cli:"CLI";--gd-nav-prefix-mcp:"MCP";}</style>
+<link rel="canonical" href="https://mkennedy.codes/docs/fastapi-chameleon/">
+<meta property="og:url" content="https://mkennedy.codes/docs/fastapi-chameleon/">
+<link rel="alternate" type="text/markdown" href="index.md">
 
 
-  <link rel="canonical" href="https://mkennedy.codes/docs/fastapi-chameleon/">
-  <meta name="description" content="Adds integration of the Chameleon template language to FastAPI.">
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareSourceCode",
-  "name": "FastAPI Chameleon",
-  "description": "Adds integration of the Chameleon template language to FastAPI.",
-  "codeRepository": "https://github.com/mikeckennedy/fastapi-chameleon",
-  "license": "https://opensource.org/licenses/MIT",
-  "url": "https://mkennedy.codes/docs/fastapi-chameleon",
-  "documentation": "https://mkennedy.codes/docs/fastapi-chameleon",
-  "programmingLanguage": {
-    "@type": "ComputerLanguage",
-    "name": "Python"
-  }
-}
-</script>
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="FastAPI Chameleon | FastAPI Chameleon">
-  <meta property="og:description" content="Adds integration of the Chameleon template language to FastAPI.">
-  <meta property="og:url" content="https://mkennedy.codes/docs/fastapi-chameleon">
-  <meta property="og:site_name" content="FastAPI Chameleon">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="FastAPI Chameleon | FastAPI Chameleon">
-  <meta name="twitter:description" content="Adds integration of the Chameleon template language to FastAPI.">
+<meta property="og:title" content="FastAPI Chameleon">
+<meta property="og:description" content="Adds integration of the Chameleon template language to FastAPI.">
+<meta property="og:site_name" content="FastAPI Chameleon">
+<meta name="twitter:title" content="FastAPI Chameleon">
+<meta name="twitter:description" content="Adds integration of the Chameleon template language to FastAPI.">
+<meta name="twitter:card" content="summary">
 </head>
 
 <body class="nav-fixed gd-homepage quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -180,15 +170,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <span class="nav-link">
-<div id="github-widget" data-owner="mikeckennedy" data-repo="fastapi-chameleon" data-stars="225" data-forks="37"></div>
-    </span>
+    <a class="nav-link" href="https://github.com/mikeckennedy/fastapi-chameleon"> 
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/mikeckennedy/fastapi-chameleon" data-issues-url="https://github.com/mikeckennedy/fastapi-chameleon/issues" data-requests-url="https://github.com/mikeckennedy/fastapi-chameleon/pulls" data-releases-url="https://github.com/mikeckennedy/fastapi-chameleon/releases" data-fork-url="https://github.com/mikeckennedy/fastapi-chameleon/fork" data-public-api="https://api.github.com/repos/mikeckennedy/fastapi-chameleon" data-stars="225" data-forks="37"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
-            <div id="quarto-search" class=""></div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -213,7 +202,7 @@ section.level2:first-of-type > h2:first-child,
 }
 </style>
 
-<div class="no-row-height column-margin column-container"><div class="">
+<div class="no-row-height column-margin column-container"><div class="gd-homepage-sidebar">
 <section id="links" class="level3">
 <h3 class="anchored" data-anchor-id="links">Links</h3>
 <p><a href="https://pypi.org/project/fastapi_chameleon/">View on PyPI<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br> <a href="https://github.com/mikeckennedy/fastapi-chameleon">Browse source code<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br> <a href="https://github.com/mikeckennedy/fastapi-chameleon/issues">Issues<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br> <a href="https://mkennedy.codes/docs/fastapi-chameleon/changelog.html">Changelog<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.05em; margin-left: 0em; margin-top: 0.1em;" viewbox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><br></p>
@@ -253,12 +242,12 @@ section.level2:first-of-type > h2:first-child,
 <p>The user guide, in reading order:</p>
 <ul>
 <li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/getting-started.html">Getting Started</a>: the problem, install, and a first page.</li>
-<li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/views.html">Decorating Views</a>: the three decorator forms, the return contract, redirects, <a href="reference/response.html#fastapi_chameleon.response" class="gdls-link gdls-code">response()</a>.</li>
+<li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/views.html">Decorating Views</a>: the three decorator forms, the return contract, redirects, <a href="./reference/response.html#fastapi_chameleon.response" class="gdls-link gdls-code">response()</a>.</li>
 <li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/templates.html">Writing Templates</a>: Chameleon syntax, layouts with METAL, project layout.</li>
-<li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/error-pages.html">Friendly Error Pages</a>: <a href="reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a> and <a href="reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error()</a>.</li>
+<li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/error-pages.html">Friendly Error Pages</a>: <a href="./reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a> and <a href="./reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error()</a>.</li>
 <li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/troubleshooting.html">Troubleshooting</a>: every error the package raises and the fix.</li>
 <li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/testing.html">Testing and CI</a>: call views directly in pytest.</li>
-<li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/configuration.html">Configuration</a>: every <a href="reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> option.</li>
+<li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/configuration.html">Configuration</a>: every <a href="./reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> option.</li>
 <li><a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/how-it-works.html">How It Works</a> and <a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/faq.html">FAQ</a>.</li>
 </ul>
 <section id="features" class="level2">
@@ -267,7 +256,7 @@ section.level2:first-of-type > h2:first-child,
 <li><strong>One decorator</strong> turns a FastAPI view into a server-rendered HTML page: return a <code>dict</code>, get a rendered template.</li>
 <li><strong>Sync and async views</strong> are both fully supported.</li>
 <li><strong><code>fastapi.Response</code> pass-through</strong>: return a <code>Response</code> (redirect, JSON, etc.) from a decorated view and the template is skipped entirely.</li>
-<li><strong>Friendly error pages</strong>: <a href="reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a> renders a custom 404 page, <a href="reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error()</a> renders any template with any status code.</li>
+<li><strong>Friendly error pages</strong>: <a href="./reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a> renders a custom 404 page, <a href="./reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error()</a> renders any template with any status code.</li>
 <li><strong>Template name inference</strong>: leave the template name off and it’s derived from the module and function name.</li>
 <li><strong>Dev mode</strong>: <code>auto_reload=True</code> picks up template edits without restarting the server.</li>
 <li><strong>Fully typed</strong>: ships inline type hints with a <code>py.typed</code> marker (PEP 561). The decorator uses <code>ParamSpec</code>-based overloads and <code>functools.wraps</code>, so a decorated view keeps its exact parameter signature, so FastAPI’s dependency injection and type checkers like <a href="https://github.com/astral-sh/ty">ty</a> and <a href="https://pyrefly.org/">pyrefly</a> keep working.</li>
@@ -344,9 +333,9 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>BASE_DIR <span class="op">=</span> Path(<span class="va">__file__</span>).resolve().parent</span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>template_folder <span class="op">=</span> BASE_DIR <span class="op">/</span> <span class="st">'templates'</span></span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>fastapi_chameleon.global_init(template_folder, auto_reload<span class="op">=</span>dev_mode)</span></code></pre></div>
-<p><a href="reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> accepts a <code>str</code> or any <code>os.PathLike</code> such as <code>pathlib.Path</code>. It validates the folder (it raises <a href="reference/exceptions.FastAPIChameleonException.html#fastapi_chameleon.exceptions.FastAPIChameleonException" class="gdls-link gdls-code">FastAPIChameleonException</a> if the path is empty or not an existing directory) and is idempotent by default: a second call is a no-op while templates are already initialized. Pass <code>cache_init=False</code> to force re-initialization (handy in tests).</p>
+<p><a href="./reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> accepts a <code>str</code> or any <code>os.PathLike</code> such as <code>pathlib.Path</code>. It validates the folder (it raises <a href="./reference/exceptions.FastAPIChameleonException.html#fastapi_chameleon.exceptions.FastAPIChameleonException" class="gdls-link gdls-code">FastAPIChameleonException</a> if the path is empty or not an existing directory) and is idempotent by default: a second call is a no-op while templates are already initialized. Pass <code>cache_init=False</code> to force re-initialization (handy in tests).</p>
 <blockquote class="blockquote">
-<p><strong>Order matters:</strong> call <a href="reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> <em>before</em> importing/registering your view modules. Template name inference (below) resolves at decoration time; if the engine isn’t initialized yet, the path silently defaults to <code>templates/</code> relative to the current working directory, which may not be what you want. If you always pass explicit template names, this is much less of a concern.</p>
+<p><strong>Order matters:</strong> call <a href="./reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> <em>before</em> importing/registering your view modules. Template name inference (below) resolves at decoration time; if the engine isn’t initialized yet, the path silently defaults to <code>templates/</code> relative to the current working directory, which may not be what you want. If you always pass explicit template names, this is much less of a concern.</p>
 </blockquote>
 <p>Every option is listed in the <a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/configuration.html">Configuration</a> guide.</p>
 </section>
@@ -370,7 +359,7 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> fastapi.responses.RedirectResponse(<span class="st">'/account'</span>, status_code<span class="op">=</span><span class="dv">302</span>)</span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">'error'</span>: <span class="st">'Invalid login'</span>}  <span class="co"># re-render the form with an error</span></span></code></pre></div>
-<p>Returning anything other than a <code>dict</code> or a <code>fastapi.Response</code> raises <a href="reference/exceptions.FastAPIChameleonException.html#fastapi_chameleon.exceptions.FastAPIChameleonException" class="gdls-link gdls-code">FastAPIChameleonException</a>.</p>
+<p>Returning anything other than a <code>dict</code> or a <code>fastapi.Response</code> raises <a href="./reference/exceptions.FastAPIChameleonException.html#fastapi_chameleon.exceptions.FastAPIChameleonException" class="gdls-link gdls-code">FastAPIChameleonException</a>.</p>
 <p>The decorator also accepts a <code>mimetype</code> for non-HTML output, e.g.&nbsp;<code>@fastapi_chameleon.template('seo/sitemap.pt', mimetype='application/xml')</code>.</p>
 </section>
 <section id="three-ways-to-use-the-decorator" class="level3">
@@ -387,7 +376,7 @@ section.level2:first-of-type > h2:first-child,
 <p>This resolution happens once at import time, so there is zero per-request filesystem overhead.</p>
 <p>A few error behaviors worth knowing:</p>
 <ul>
-<li>Calling a decorated view without ever calling <a href="reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> raises <a href="reference/exceptions.FastAPIChameleonException.html#fastapi_chameleon.exceptions.FastAPIChameleonException" class="gdls-link gdls-code">FastAPIChameleonException</a> at request time.</li>
+<li>Calling a decorated view without ever calling <a href="./reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> raises <a href="./reference/exceptions.FastAPIChameleonException.html#fastapi_chameleon.exceptions.FastAPIChameleonException" class="gdls-link gdls-code">FastAPIChameleonException</a> at request time.</li>
 <li>Referencing a template file that doesn’t exist raises <code>ValueError</code> (from Chameleon’s loader) when the view is called.</li>
 </ul>
 <p>The <a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/views.html">Decorating Views</a> guide expands on this section, and <a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/troubleshooting.html">Troubleshooting</a> lists every error with its fix.</p>
@@ -395,7 +384,7 @@ section.level2:first-of-type > h2:first-child,
 </section>
 <section id="friendly-404s-and-errors" class="level2">
 <h2 class="anchored" data-anchor-id="friendly-404s-and-errors">Friendly 404s and errors</h2>
-<p>A common technique for user-friendly sites is to use a <a href="https://www.instantshift.com/2019/10/16/user-friendly-404-pages/">custom HTML page for 404 responses</a>. This is especially important in FastAPI because FastAPI returns a 404 response + JSON by default. This library has support for friendly 404 pages using the <a href="reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">fastapi_chameleon.not_found()</a> function.</p>
+<p>A common technique for user-friendly sites is to use a <a href="https://www.instantshift.com/2019/10/16/user-friendly-404-pages/">custom HTML page for 404 responses</a>. This is especially important in FastAPI because FastAPI returns a 404 response + JSON by default. This library has support for friendly 404 pages using the <a href="./reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">fastapi_chameleon.not_found()</a> function.</p>
 <p>Here’s an example:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="at">@router.get</span>(<span class="st">'/catalog/item/</span><span class="sc">{item_id}</span><span class="st">'</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="at">@fastapi_chameleon.template</span>(<span class="st">'catalog/item.pt'</span>)</span>
@@ -407,9 +396,9 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> item.<span class="bu">dict</span>()</span></code></pre></div>
 <p>This will render a 404 response using the template file <code>templates/errors/404.pt</code>. You can specify another template to use for the response, but it’s not required:</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fastapi_chameleon.not_found(four04template_file<span class="op">=</span><span class="st">'errors/custom_404.pt'</span>)</span></code></pre></div>
-<p><a href="reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a> works by raising an exception, so execution stops right there. Code after the call never affects the response. The 404 template is rendered with an empty model.</p>
-<p>Because the decorator is what catches the exception, you can call <a href="reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a> or <a href="reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error()</a> anywhere beneath a decorated view. Deep in a service or data-access layer works fine. The flip side: calling them from a route that is <em>not</em> decorated with <code>@fastapi_chameleon.template</code> (or from middleware/dependencies) leaves the exception unhandled and FastAPI will return a 500 instead of your error page.</p>
-<p>If you need to return errors other than <code>Not Found</code> (status code <code>404</code>), you can use a more generic function: <a href="reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">fastapi_chameleon.generic_error()</a>. It lets you render any error template with any status code:</p>
+<p><a href="./reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a> works by raising an exception, so execution stops right there. Code after the call never affects the response. The 404 template is rendered with an empty model.</p>
+<p>Because the decorator is what catches the exception, you can call <a href="./reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a> or <a href="./reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error()</a> anywhere beneath a decorated view. Deep in a service or data-access layer works fine. The flip side: calling them from a route that is <em>not</em> decorated with <code>@fastapi_chameleon.template</code> (or from middleware/dependencies) leaves the exception unhandled and FastAPI will return a 500 instead of your error page.</p>
+<p>If you need to return errors other than <code>Not Found</code> (status code <code>404</code>), you can use a more generic function: <a href="./reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">fastapi_chameleon.generic_error()</a>. It lets you render any error template with any status code:</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="at">@router.get</span>(<span class="st">'/catalog/item/</span><span class="sc">{item_id}</span><span class="st">'</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="at">@fastapi_chameleon.template</span>(<span class="st">'catalog/item.pt'</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> item(item_id: <span class="bu">int</span>):</span>
@@ -425,8 +414,8 @@ section.level2:first-of-type > h2:first-child,
 <p>Note that error pages are always rendered as <code>text/html</code>, regardless of the <code>mimetype</code> passed to the <code>@template</code> decorator. More in the <a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/error-pages.html">Friendly Error Pages</a> guide.</p>
 </section>
 <section id="manual-rendering-with-response" class="level2">
-<h2 class="anchored" data-anchor-id="manual-rendering-with-response">Manual rendering with <a href="reference/response.html#fastapi_chameleon.response" class="gdls-link gdls-code">response()</a></h2>
-<p>If you need full manual control without going through the decorator, say for a non-200 status code or a non-HTML mimetype, use <a href="reference/response.html#fastapi_chameleon.response" class="gdls-link gdls-code">response()</a>:</p>
+<h2 class="anchored" data-anchor-id="manual-rendering-with-response">Manual rendering with <code>response()</code></h2>
+<p>If you need full manual control without going through the decorator, say for a non-200 status code or a non-HTML mimetype, use <a href="./reference/response.html#fastapi_chameleon.response" class="gdls-link gdls-code">response()</a>:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> fastapi_chameleon</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="at">@router.get</span>(<span class="st">'/report'</span>)</span>
@@ -451,27 +440,27 @@ section.level2:first-of-type > h2:first-child,
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init</a></td>
+<td><a href="./reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init</a></td>
 <td><code>global_init(template_folder: str | os.PathLike, auto_reload: bool = False, cache_init: bool = True) -&gt; None</code></td>
 <td>Initialize the template engine once at startup. No-op if already initialized (unless <code>cache_init=False</code>).</td>
 </tr>
 <tr class="even">
-<td><a href="reference/template.html#fastapi_chameleon.template" class="gdls-link gdls-code">template</a></td>
+<td><a href="./reference/template.html#fastapi_chameleon.template" class="gdls-link gdls-code">template</a></td>
 <td><code>template(template_file=None, mimetype='text/html')</code></td>
 <td>Decorator for view functions. Usable bare, with empty parens, or with an explicit template path.</td>
 </tr>
 <tr class="odd">
-<td><a href="reference/response.html#fastapi_chameleon.response" class="gdls-link gdls-code">response</a></td>
+<td><a href="./reference/response.html#fastapi_chameleon.response" class="gdls-link gdls-code">response</a></td>
 <td><code>response(template_file: str, mimetype: str = 'text/html', status_code: int = 200, **template_data) -&gt; fastapi.Response</code></td>
 <td>Render a template and wrap it in a <code>Response</code> with full manual control.</td>
 </tr>
 <tr class="even">
-<td><a href="reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found</a></td>
+<td><a href="./reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found</a></td>
 <td><code>not_found(four04template_file: str = 'errors/404.pt') -&gt; NoReturn</code></td>
 <td>Abort the view and render a friendly 404 page (always raises).</td>
 </tr>
 <tr class="odd">
-<td><a href="reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error</a></td>
+<td><a href="./reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error</a></td>
 <td><code>generic_error(template_file: str, status_code: int, template_data: Optional[dict] = None) -&gt; NoReturn</code></td>
 <td>Abort the view and render any error template with any status code (always raises).</td>
 </tr>
@@ -501,16 +490,16 @@ section.level2:first-of-type > h2:first-child,
 </table>
 <p>Exceptions, in <code>fastapi_chameleon.exceptions</code>:</p>
 <ul>
-<li><code>FastAPIChameleonException(Exception)</code>: base class; also raised for bad <a href="reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init</a> input, missing init at render time, and invalid view return types.</li>
-<li><a href="reference/exceptions.FastAPIChameleonNotFoundException.html#fastapi_chameleon.exceptions.FastAPIChameleonNotFoundException" class="gdls-link gdls-code">FastAPIChameleonNotFoundException</a>: raised by <a href="reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a>; carries <code>.template_file</code> and <code>.message</code>.</li>
-<li><a href="reference/exceptions.FastAPIChameleonGenericException.html#fastapi_chameleon.exceptions.FastAPIChameleonGenericException" class="gdls-link gdls-code">FastAPIChameleonGenericException</a>: raised by <a href="reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error()</a>; carries <code>.template_file</code>, <code>.status_code</code>, <code>.message</code>, and <code>.template_data</code>.</li>
+<li><code>FastAPIChameleonException(Exception)</code>: base class; also raised for bad <a href="./reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init</a> input, missing init at render time, and invalid view return types.</li>
+<li><a href="./reference/exceptions.FastAPIChameleonNotFoundException.html#fastapi_chameleon.exceptions.FastAPIChameleonNotFoundException" class="gdls-link gdls-code">FastAPIChameleonNotFoundException</a>: raised by <a href="./reference/not_found.html#fastapi_chameleon.not_found" class="gdls-link gdls-code">not_found()</a>; carries <code>.template_file</code> and <code>.message</code>.</li>
+<li><a href="./reference/exceptions.FastAPIChameleonGenericException.html#fastapi_chameleon.exceptions.FastAPIChameleonGenericException" class="gdls-link gdls-code">FastAPIChameleonGenericException</a>: raised by <a href="./reference/generic_error.html#fastapi_chameleon.generic_error" class="gdls-link gdls-code">generic_error()</a>; carries <code>.template_file</code>, <code>.status_code</code>, <code>.message</code>, and <code>.template_data</code>.</li>
 </ul>
 </section>
 <section id="dev-mode-caching-and-performance" class="level2">
 <h2 class="anchored" data-anchor-id="dev-mode-caching-and-performance">Dev mode, caching, and performance</h2>
 <ul>
 <li><code>auto_reload</code> defaults to <code>False</code>: Chameleon caches compiled templates for production performance. Set <code>auto_reload=True</code> during development to pick up template edits without restarting.</li>
-<li>Engine state is a single module-global template loader per process. Call <a href="reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> once before serving requests; after that the loader is read-only. See <a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/how-it-works.html">How It Works</a>.</li>
+<li>Engine state is a single module-global template loader per process. Call <a href="./reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> once before serving requests; after that the loader is read-only. See <a href="https://mkennedy.codes/docs/fastapi-chameleon/user-guide/how-it-works.html">How It Works</a>.</li>
 </ul>
 </section>
 <section id="testing-your-views" class="level2">
@@ -544,7 +533,7 @@ section.level2:first-of-type > h2:first-child,
 <p>A small, runnable FastAPI app showing sync and async views lives in the <a href="https://github.com/mikeckennedy/fastapi-chameleon/tree/main/example"><code>example/</code></a> folder:</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> example</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> example_app.py</span></code></pre></div>
-<p>Then visit <code>http://127.0.0.1:8000</code> (and <code>/async</code> for the async view). Note that the example calls <a href="reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> at runtime (from <code>main()</code>, via an <code>add_chameleon()</code> helper) rather than at import time, so run it with <code>python example_app.py</code> rather than via the <code>uvicorn</code> CLI.</p>
+<p>Then visit <code>http://127.0.0.1:8000</code> (and <code>/async</code> for the async view). Note that the example calls <a href="./reference/global_init.html#fastapi_chameleon.global_init" class="gdls-link gdls-code">global_init()</a> at runtime (from <code>main()</code>, via an <code>add_chameleon()</code> helper) rather than at import time, so run it with <code>python example_app.py</code> rather than via the <code>uvicorn</code> CLI.</p>
 </section>
 <section id="requirements" class="level2">
 <h2 class="anchored" data-anchor-id="requirements">Requirements</h2>
@@ -561,14 +550,14 @@ section.level2:first-of-type > h2:first-child,
 <div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mikeckennedy/fastapi-chameleon.git</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> fastapi-chameleon</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> venv venv <span class="kw">&amp;&amp;</span> <span class="bu">source</span> venv/bin/activate</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span>   <span class="co"># pytest + ty + pyrefly (+ great-docs on Python 3.11+)</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span>   <span class="co"># pytest + ty + pyrefly</span></span>
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span></span></code></pre></div>
 <p>Code style is enforced with <a href="https://docs.astral.sh/ruff/">Ruff</a> (<code>ruff.toml</code>: 120-character lines, single quotes), and the package is type-checked with <a href="https://github.com/astral-sh/ty">ty</a> and <a href="https://pyrefly.org/">pyrefly</a>. Please run the full check before submitting:</p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ruff</span> check .</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ty</span> check fastapi_chameleon</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pyrefly</span> check fastapi_chameleon</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span></span></code></pre></div>
-<p>(The <code>requirements-dev.txt</code> file additionally pulls in <code>great-docs</code>, <code>uvicorn</code>, and <code>hatchling</code> for building the documentation site and the package.)</p>
+<p>(The <code>requirements-dev.txt</code> file additionally pulls in <code>uvicorn</code> and <code>hatchling</code> for running the example and building the package. <code>scripts/build_docs.py</code> builds the documentation site with the latest Great Docs, which it runs with <code>uvx</code>.)</p>
 </section>
 <section id="license" class="level2">
 <h2 class="anchored" data-anchor-id="license">License</h2>
@@ -997,28 +986,37 @@ section.level2:first-of-type > h2:first-child,
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
-<div class="nav-footer-center">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
 <p>Developed by <strong>Michael&nbsp;Kennedy</strong>.<br>Site created with <strong>Great&nbsp;Docs</strong>.</p>
 </div>
-</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
 </footer>
-<script src="github-widget.js"></script>
-<script src="sidebar-wrap.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'sidebar-float.js';document.body.appendChild(s);})();</script>
-<script src="sidebar-filter.js"></script>
-<script src="dark-mode-toggle.js"></script>
-<script src="back-to-top.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'on-this-page.js';document.body.appendChild(s);})();</script>
-<script src="keyboard-nav.js"></script>
-<script src="copy-code.js"></script>
-<script src="details.js"></script>
-<script src="mermaid-renderer.js"></script>
-<script src="tooltips.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'color-swatch.js';document.body.appendChild(s);})();</script>
-<script src="responsive-tables.js"></script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'video-embed.js';document.body.appendChild(s);})();</script>
-<script>(function(){var s=document.createElement('script');var m=document.querySelector('meta[name="quarto:offset"]');s.src=(m?m.content:'')+'termshow.js';document.body.appendChild(s);})();</script>
-<script src="navbar-widgets.js"></script>
+<script src="./repository-widget.js"></script>
+<script src="./copy-page.js"></script>
+<script src="./sidebar-wrap.js"></script>
+<script src="./sidebar-float.js"></script>
+<script src="./sticky-sidebars.js"></script>
+<script src="./sidebar-filter.js"></script>
+<script src="./dark-mode-toggle.js"></script>
+<script src="./back-to-top.js"></script>
+<script src="./on-this-page.js"></script>
+<script src="./wide-layout.js"></script>
+<script src="./keyboard-nav.js"></script>
+<script src="./copy-code.js"></script>
+<script src="./heading-anchors.js"></script>
+<script src="./details.js"></script>
+<script src="./mermaid-renderer.js"></script>
+<script src="./tooltips.js"></script>
+<script src="./color-swatch.js"></script>
+<script src="./responsive-tables.js"></script>
+<script src="./video-embed.js"></script>
+<script src="./navbar-widgets.js"></script>
 
 
 

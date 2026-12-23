@@ -4,8 +4,7 @@ Somewhere out there is a customer with a bookmark to a Shelf Life book that sold
 
 A website should say sorry in HTML. It should keep the header and the search box, suggest a few similar books, and look like the rest of the site. fastapi-chameleon gives you two functions for that: [not_found()](../reference/not_found.md#fastapi_chameleon.not_found) for the everyday 404, and [generic_error()](../reference/generic_error.md#fastapi_chameleon.generic_error) for every other status code you might need.
 
-
-# A friendly 404
+## A friendly 404
 
 ``` python
 @router.get('/catalog/item/{item_id}')
@@ -28,8 +27,7 @@ fastapi_chameleon.not_found(four04template_file='errors/custom_404.pt')
 
 The 404 template is rendered with an empty model, so it cannot show request-specific data such as the title that was searched for. Keep it static, or reach for [generic_error()](../reference/generic_error.md#fastapi_chameleon.generic_error) when the page needs variables.
 
-
-# Any status code with [generic_error()](../reference/generic_error.md#fastapi_chameleon.generic_error)
+## Any status code with `generic_error()`
 
 Not every refusal is a 404. A book held for staff review should produce a 403, and the page should be able to say why:
 
@@ -50,8 +48,7 @@ Pass data to the error template with `template_data`:
 fastapi_chameleon.generic_error('errors/500.pt', 500, template_data={'detail': 'Something went sideways.'})
 ```
 
-
-# How they work, and where they work
+## How they work, and where they work
 
 Both functions are emergency exits. They always raise. [not_found()](../reference/not_found.md#fastapi_chameleon.not_found) raises [FastAPIChameleonNotFoundException](../reference/exceptions.FastAPIChameleonNotFoundException.md#fastapi_chameleon.exceptions.FastAPIChameleonNotFoundException) and [generic_error()](../reference/generic_error.md#fastapi_chameleon.generic_error) raises [FastAPIChameleonGenericException](../reference/exceptions.FastAPIChameleonGenericException.md#fastapi_chameleon.exceptions.FastAPIChameleonGenericException). The `@template` decorator, sitting at the top of the call, catches those two exceptions and renders the error template with the right status.
 
@@ -59,8 +56,7 @@ Because the decorator does the catching, the exit can be pulled from anywhere be
 
 The flip side follows directly. The exit only works if there is a decorated view above it to catch the exception. Call [not_found()](../reference/not_found.md#fastapi_chameleon.not_found) from an undecorated route, from middleware, or from a FastAPI dependency and nothing is listening. FastAPI sees an unhandled exception and returns a bare `500 Internal Server Error`. In those places, decorate the route or raise `fastapi.HTTPException` instead.
 
-
-# What the error response looks like
+## What the error response looks like
 
 |  | [not_found()](../reference/not_found.md#fastapi_chameleon.not_found) | [generic_error()](../reference/generic_error.md#fastapi_chameleon.generic_error) |
 |----|----|----|
@@ -73,8 +69,7 @@ The decorator's `mimetype` does not apply to error pages. A view decorated with 
 
 One last thing to set up before the first [not_found()](../reference/not_found.md#fastapi_chameleon.not_found) call: create `templates/errors/404.pt`. If the error template itself is missing, Chameleon raises `ValueError` while trying to render it and the client sees a `500`. An error page that errors is a small tragedy, and an avoidable one.
 
-
-# Reference
+## Reference
 
 - [not_found()](../reference/not_found.md)
 - [generic_error()](../reference/generic_error.md)

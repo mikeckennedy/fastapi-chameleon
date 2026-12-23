@@ -30,7 +30,7 @@ exclude = [
     "build",
     "dist",
     "docs",
-    "great-docs",
+    "docs-source",
     "node_modules",
     ".env",
     ".venv",

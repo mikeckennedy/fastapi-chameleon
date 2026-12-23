@@ -4,8 +4,7 @@ A view in this package has one job: decide what to show. It looks at the request
 
 That split is the point. Views stay small and testable, templates stay editable by someone who never opens a Python file, and FastAPI keeps doing all the things it is good at underneath.
 
-
-# Decorator order
+## Decorator order
 
 The route decorator goes on the outside. `@fastapi_chameleon.template(...)` sits directly on the function.
 
@@ -20,8 +19,7 @@ async def home_post(request: fastapi.Request):
 
 FastAPI's dependency injection does not notice the decorator is there. Path parameters, query parameters, `Request`, and `Depends(...)` all resolve exactly as before, because the wrapper is built with `functools.wraps` and the decorator is typed with ParamSpec-based overloads. Your parameters still appear in the OpenAPI schema, and your type checker still sees the original signature.
 
-
-# Three ways to name the template
+## Three ways to name the template
 
 ``` python
 @fastapi_chameleon.template('home/index.pt')   # explicit template file
@@ -39,8 +37,7 @@ The inferred forms are for the tidy-minded. Leave the name off and the decorator
 
 Inference happens once, when the module is imported, so there is no filesystem lookup per request. It also means the engine must already know its folder when the view module is imported. If [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) has not run yet, the folder silently defaults to `templates` relative to the current working directory, and a later [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) does not go back and re-resolve names that were already derived. Explicit template names never have this problem. Pick inference when your project layout is disciplined, and pick explicit names when you would rather read the path than remember the rule.
 
-
-# What a view may return
+## What a view may return
 
 Three outcomes, and only three.
 
@@ -65,8 +62,7 @@ async def login(request: fastapi.Request):
 
 The third row is strict on purpose. A view that returns `None` because someone forgot the `return` statement, or returns a Pydantic model straight from the database layer, fails loudly with `Invalid return type <class 'NoneType'>` rather than rendering a blank page at 2am. Convert first: `model.model_dump()` for Pydantic, `dataclasses.asdict(obj)` for dataclasses, `{'books': books}` for a list.
 
-
-# Non-HTML output
+## Non-HTML output
 
 Templates are not only for pages. Shelf Life's sitemap is a Chameleon template too, and the decorator takes a `mimetype` for exactly that:
 
@@ -79,8 +75,7 @@ def sitemap():
 
 A rendered dict always goes out with status `200`. Error pages raised with [not_found()](../reference/not_found.md#fastapi_chameleon.not_found) or [generic_error()](../reference/generic_error.md#fastapi_chameleon.generic_error) ignore this `mimetype` and are always `text/html`, because a browser that asked for a sitemap and got a 404 should still see a readable page. See [Friendly Error Pages](error-pages.md).
 
-
-# Manual rendering with [response()](../reference/response.md#fastapi_chameleon.response)
+## Manual rendering with `response()`
 
 Sometimes you want the wheel. A status code other than `200`, a view that renders one of several different templates depending on the data, a response assembled outside a route entirely. For those, skip the decorator and call [response()](../reference/response.md#fastapi_chameleon.response):
 
@@ -94,8 +89,7 @@ It renders the template with the keyword arguments as the model and returns a `f
 
 And when you want the HTML as a plain string, say for the body of a confirmation email or an assertion in a test, use `fastapi_chameleon.engine.render(template_file, **model)`.
 
-
-# Reference
+## Reference
 
 - [template()](../reference/template.md)
 - [response()](../reference/response.md)

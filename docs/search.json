@@ -4,7 +4,7 @@
     "href": "user-guide/views.html",
     "title": "Decorating Views",
     "section": "",
-    "text": "A view in this package has one job: decide what to show. It looks at the request, talks to whatever data it needs, and returns a dict. It never touches HTML. The template does the showing, and the decorator is the handshake between them.\nThat split is the point. Views stay small and testable, templates stay editable by someone who never opens a Python file, and FastAPI keeps doing all the things it is good at underneath.\n\nDecorator order\nThe route decorator goes on the outside. @fastapi_chameleon.template(...) sits directly on the function.\n@router.post('/')\n@fastapi_chameleon.template('home/index.pt')\nasync def home_post(request: fastapi.Request):\n    form = await request.form()\n    vm = PersonViewModel(**form)\n    return vm.model_dump()\nFastAPI’s dependency injection does not notice the decorator is there. Path parameters, query parameters, Request, and Depends(...) all resolve exactly as before, because the wrapper is built with functools.wraps and the decorator is typed with ParamSpec-based overloads. Your parameters still appear in the OpenAPI schema, and your type checker still sees the original signature.\n\n\nThree ways to name the template\n@fastapi_chameleon.template('home/index.pt')   # explicit template file\n@fastapi_chameleon.template()                  # inferred template name\n@fastapi_chameleon.template                    # bare form, also inferred\nThe explicit form is resolved relative to the folder you passed to global_init(). Nothing clever happens, which is exactly why most people use it.\nThe inferred forms are for the tidy-minded. Leave the name off and the decorator works it out from where the view lives:\n\nThe file is {module}/{function_name} under the template folder, where module is the last segment of the view’s dotted module name.\nAn .html file is preferred. If it does not exist, .pt is used.\ndef index() in views/home.py resolves to templates/home/index.html, falling back to templates/home/index.pt.\n\nInference happens once, when the module is imported, so there is no filesystem lookup per request. It also means the engine must already know its folder when the view module is imported. If global_init() has not run yet, the folder silently defaults to templates relative to the current working directory, and a later global_init() does not go back and re-resolve names that were already derived. Explicit template names never have this problem. Pick inference when your project layout is disciplined, and pick explicit names when you would rather read the path than remember the rule.\n\n\nWhat a view may return\nThree outcomes, and only three.\n\n\n\n\n\n\n\nReturn value\nResult\n\n\n\n\ndict\nRendered through the template as its variables.\n\n\nany fastapi.Response\nPassed through untouched. The template is skipped.\n\n\nanything else (None, a Pydantic model, a list)\nFastAPIChameleonException is raised at request time.\n\n\n\nThe second row is how Shelf Life’s login form works. A successful login should not render the login page again, it should send the customer to their account. Returning a Response says “I have already decided what to send, step aside”:\n@router.post('/account/login')\n@fastapi_chameleon.template('account/login.pt')\nasync def login(request: fastapi.Request):\n    user = await try_login(request)\n    if user:\n        return fastapi.responses.RedirectResponse('/account', status_code=302)\n\n    return {'error': 'Invalid login'}  # re-render the form with an error\nThe third row is strict on purpose. A view that returns None because someone forgot the return statement, or returns a Pydantic model straight from the database layer, fails loudly with Invalid return type &lt;class 'NoneType'&gt; rather than rendering a blank page at 2am. Convert first: model.model_dump() for Pydantic, dataclasses.asdict(obj) for dataclasses, {'books': books} for a list.\n\n\nNon-HTML output\nTemplates are not only for pages. Shelf Life’s sitemap is a Chameleon template too, and the decorator takes a mimetype for exactly that:\n@router.get('/sitemap.xml')\n@fastapi_chameleon.template('seo/sitemap.pt', mimetype='application/xml')\ndef sitemap():\n    return {'urls': load_urls()}\nA rendered dict always goes out with status 200. Error pages raised with not_found() or generic_error() ignore this mimetype and are always text/html, because a browser that asked for a sitemap and got a 404 should still see a readable page. See Friendly Error Pages.\n\n\nManual rendering with response()\nSometimes you want the wheel. A status code other than 200, a view that renders one of several different templates depending on the data, a response assembled outside a route entirely. For those, skip the decorator and call response():\n@router.get('/report')\ndef report():\n    return fastapi_chameleon.response('reports/summary.pt', status_code=202, title='Monthly summary')\nIt renders the template with the keyword arguments as the model and returns a fastapi.Response with the given mimetype (default text/html) and status_code (default 200). It needs global_init() to have run, like everything else in the package.\nAnd when you want the HTML as a plain string, say for the body of a confirmation email or an assertion in a test, use fastapi_chameleon.engine.render(template_file, **model).\n\n\nReference\n\ntemplate()\nresponse()",
+    "text": "A view in this package has one job: decide what to show. It looks at the request, talks to whatever data it needs, and returns a dict. It never touches HTML. The template does the showing, and the decorator is the handshake between them.\nThat split is the point. Views stay small and testable, templates stay editable by someone who never opens a Python file, and FastAPI keeps doing all the things it is good at underneath.\n\nDecorator order\nThe route decorator goes on the outside. @fastapi_chameleon.template(...) sits directly on the function.\n@router.post('/')\n@fastapi_chameleon.template('home/index.pt')\nasync def home_post(request: fastapi.Request):\n    form = await request.form()\n    vm = PersonViewModel(**form)\n    return vm.model_dump()\nFastAPI’s dependency injection does not notice the decorator is there. Path parameters, query parameters, Request, and Depends(...) all resolve exactly as before, because the wrapper is built with functools.wraps and the decorator is typed with ParamSpec-based overloads. Your parameters still appear in the OpenAPI schema, and your type checker still sees the original signature.\n\n\nThree ways to name the template\n@fastapi_chameleon.template('home/index.pt')   # explicit template file\n@fastapi_chameleon.template()                  # inferred template name\n@fastapi_chameleon.template                    # bare form, also inferred\nThe explicit form is resolved relative to the folder you passed to global_init(). Nothing clever happens, which is exactly why most people use it.\nThe inferred forms are for the tidy-minded. Leave the name off and the decorator works it out from where the view lives:\n\nThe file is {module}/{function_name} under the template folder, where module is the last segment of the view’s dotted module name.\nAn .html file is preferred. If it does not exist, .pt is used.\ndef index() in views/home.py resolves to templates/home/index.html, falling back to templates/home/index.pt.\n\nInference happens once, when the module is imported, so there is no filesystem lookup per request. It also means the engine must already know its folder when the view module is imported. If global_init() has not run yet, the folder silently defaults to templates relative to the current working directory, and a later global_init() does not go back and re-resolve names that were already derived. Explicit template names never have this problem. Pick inference when your project layout is disciplined, and pick explicit names when you would rather read the path than remember the rule.\n\n\nWhat a view may return\nThree outcomes, and only three.\n\n\n\nReturn value\nResult\n\n\n\n\ndict\nRendered through the template as its variables.\n\n\nany fastapi.Response\nPassed through untouched. The template is skipped.\n\n\nanything else (None, a Pydantic model, a list)\nFastAPIChameleonException is raised at request time.\n\n\n\nThe second row is how Shelf Life’s login form works. A successful login should not render the login page again, it should send the customer to their account. Returning a Response says “I have already decided what to send, step aside”:\n@router.post('/account/login')\n@fastapi_chameleon.template('account/login.pt')\nasync def login(request: fastapi.Request):\n    user = await try_login(request)\n    if user:\n        return fastapi.responses.RedirectResponse('/account', status_code=302)\n\n    return {'error': 'Invalid login'}  # re-render the form with an error\nThe third row is strict on purpose. A view that returns None because someone forgot the return statement, or returns a Pydantic model straight from the database layer, fails loudly with Invalid return type &lt;class 'NoneType'&gt; rather than rendering a blank page at 2am. Convert first: model.model_dump() for Pydantic, dataclasses.asdict(obj) for dataclasses, {'books': books} for a list.\n\n\nNon-HTML output\nTemplates are not only for pages. Shelf Life’s sitemap is a Chameleon template too, and the decorator takes a mimetype for exactly that:\n@router.get('/sitemap.xml')\n@fastapi_chameleon.template('seo/sitemap.pt', mimetype='application/xml')\ndef sitemap():\n    return {'urls': load_urls()}\nA rendered dict always goes out with status 200. Error pages raised with not_found() or generic_error() ignore this mimetype and are always text/html, because a browser that asked for a sitemap and got a 404 should still see a readable page. See Friendly Error Pages.\n\n\nManual rendering with response()\nSometimes you want the wheel. A status code other than 200, a view that renders one of several different templates depending on the data, a response assembled outside a route entirely. For those, skip the decorator and call response():\n@router.get('/report')\ndef report():\n    return fastapi_chameleon.response('reports/summary.pt', status_code=202, title='Monthly summary')\nIt renders the template with the keyword arguments as the model and returns a fastapi.Response with the given mimetype (default text/html) and status_code (default 200). It needs global_init() to have run, like everything else in the package.\nAnd when you want the HTML as a plain string, say for the body of a confirmation email or an assertion in a test, use fastapi_chameleon.engine.render(template_file, **model).\n\n\nReference\n\ntemplate()\nresponse()",
     "crumbs": [
       "User Guide",
       "Get started",
@@ -52,7 +52,7 @@
     "href": "user-guide/configuration.html",
     "title": "Configuration",
     "section": "",
-    "text": "There is pleasingly little to configure. One function, three parameters, and no environment variables, settings files, or command-line flags hiding behind them. Everything the engine knows, it learned from a single global_init() call at startup.\n\nglobal_init() parameters\n\n\n\n\n\n\n\n\n\nParameter\nType\nDefault\nEffect\n\n\n\n\ntemplate_folder\nstr or os.PathLike\nrequired\nRoot folder for every template path. Must exist and be a directory, otherwise FastAPIChameleonException is raised.\n\n\nauto_reload\nbool\nFalse\nWhen True, Chameleon checks template files for changes on each use and recompiles them. When False, each template is compiled once per process.\n\n\ncache_init\nbool\nTrue\nWhen True, a call made after the engine is already initialized is ignored. When False, the call replaces the loader and folder.\n\n\n\nEvery row in that table was checked against the source and then by running it. The auto_reload flag is handed straight to Chameleon’s PageTemplateLoader, so its behaviour is Chameleon’s behaviour.\n\n\nCalling global_init() more than once\nThis is the one place people get tripped up, because the default is to politely ignore you.\n\n\n\n\n\n\n\nSituation\nResult\n\n\n\n\nSecond call, cache_init=True (default)\nSilently ignored. The first folder and auto_reload setting stay in effect.\n\n\nSecond call, cache_init=False\nNew loader and folder take effect for every template rendered from now on.\n\n\nengine.clear() then global_init()\nSame as a first call.\n\n\n\nThe consequence: you cannot flip auto_reload by calling global_init() a second time with the defaults. The engine will keep whatever it was told first. Pass cache_init=False, or call fastapi_chameleon.engine.clear() and start over. This design is deliberate. It means a library or a plugin that calls global_init() defensively cannot stomp on the app’s own configuration.\n\n\nDevelopment versus production\nimport os\nfrom pathlib import Path\n\nimport fastapi_chameleon\n\ndev_mode = os.environ.get('APP_ENV', 'dev') == 'dev'  # your own switch, the package reads no env vars\n\nBASE_DIR = Path(__file__).resolve().parent\nfastapi_chameleon.global_init(BASE_DIR / 'templates', auto_reload=dev_mode)\nWith auto_reload=False, Chameleon compiles each template to Python the first time it is used and reuses that compiled version for the life of the process. Rendering a page becomes a function call, which is why Chameleon has a reputation for speed. That is the setting you want under load. With auto_reload=True, every use checks the file’s modification time first. Cheap, but not free, and pointless on a server where nobody is editing templates.\n\n\nThe decorator\n@template(template_file=None, mimetype='text/html') has two options:\n\n\n\n\n\n\n\n\nParameter\nDefault\nEffect\n\n\n\n\ntemplate_file\nNone\nTemplate path relative to the folder. None means infer {module}/{function}.html, then .pt.\n\n\nmimetype\n'text/html'\nContent type of the response for a rendered dict. Ignored for error pages.\n\n\n\nThere is no status_code parameter on the decorator, and that is on purpose. A rendered dict is always a 200. For another status use response(), and for error pages use generic_error(), each of which makes the status visible at the call site instead of hiding it in a decorator argument.\n\n\nWhere global_init() goes\nCall it at import time in the module that creates the app, before the view modules are imported. When views live in their own module, the order looks like this:\n# main.py\nimport fastapi\nimport fastapi_chameleon\n\napp = fastapi.FastAPI()\nfastapi_chameleon.global_init('templates')\n\nfrom views import home  # noqa: E402  imported after init on purpose\n\napp.include_router(home.router)\nThe order matters only for views that let the decorator infer the template name. Views with explicit template names resolve them at request time against whatever folder is configured then, so they are indifferent to import order.",
+    "text": "There is pleasingly little to configure. One function, three parameters, and no environment variables, settings files, or command-line flags hiding behind them. Everything the engine knows, it learned from a single global_init() call at startup.\n\nglobal_init() parameters\n\n\n\nParameter\nType\nDefault\nEffect\n\n\n\n\ntemplate_folder\nstr or os.PathLike\nrequired\nRoot folder for every template path. Must exist and be a directory, otherwise FastAPIChameleonException is raised.\n\n\nauto_reload\nbool\nFalse\nWhen True, Chameleon checks template files for changes on each use and recompiles them. When False, each template is compiled once per process.\n\n\ncache_init\nbool\nTrue\nWhen True, a call made after the engine is already initialized is ignored. When False, the call replaces the loader and folder.\n\n\n\nEvery row in that table was checked against the source and then by running it. The auto_reload flag is handed straight to Chameleon’s PageTemplateLoader, so its behaviour is Chameleon’s behaviour.\n\n\nCalling global_init() more than once\nThis is the one place people get tripped up, because the default is to politely ignore you.\n\n\n\nSituation\nResult\n\n\n\n\nSecond call, cache_init=True (default)\nSilently ignored. The first folder and auto_reload setting stay in effect.\n\n\nSecond call, cache_init=False\nNew loader and folder take effect for every template rendered from now on.\n\n\nengine.clear() then global_init()\nSame as a first call.\n\n\n\nThe consequence: you cannot flip auto_reload by calling global_init() a second time with the defaults. The engine will keep whatever it was told first. Pass cache_init=False, or call fastapi_chameleon.engine.clear() and start over. This design is deliberate. It means a library or a plugin that calls global_init() defensively cannot stomp on the app’s own configuration.\n\n\nDevelopment versus production\nimport os\nfrom pathlib import Path\n\nimport fastapi_chameleon\n\ndev_mode = os.environ.get('APP_ENV', 'dev') == 'dev'  # your own switch, the package reads no env vars\n\nBASE_DIR = Path(__file__).resolve().parent\nfastapi_chameleon.global_init(BASE_DIR / 'templates', auto_reload=dev_mode)\nWith auto_reload=False, Chameleon compiles each template to Python the first time it is used and reuses that compiled version for the life of the process. Rendering a page becomes a function call, which is why Chameleon has a reputation for speed. That is the setting you want under load. With auto_reload=True, every use checks the file’s modification time first. Cheap, but not free, and pointless on a server where nobody is editing templates.\n\n\nThe decorator\n@template(template_file=None, mimetype='text/html') has two options:\n\n\n\nParameter\nDefault\nEffect\n\n\n\n\ntemplate_file\nNone\nTemplate path relative to the folder. None means infer {module}/{function}.html, then .pt.\n\n\nmimetype\n'text/html'\nContent type of the response for a rendered dict. Ignored for error pages.\n\n\n\nThere is no status_code parameter on the decorator, and that is on purpose. A rendered dict is always a 200. For another status use response(), and for error pages use generic_error(), each of which makes the status visible at the call site instead of hiding it in a decorator argument.\n\n\nWhere global_init() goes\nCall it at import time in the module that creates the app, before the view modules are imported. When views live in their own module, the order looks like this:\n# main.py\nimport fastapi\nimport fastapi_chameleon\n\napp = fastapi.FastAPI()\nfastapi_chameleon.global_init('templates')\n\nfrom views import home  # noqa: E402  imported after init on purpose\n\napp.include_router(home.router)\nThe order matters only for views that let the decorator infer the template name. Views with explicit template names resolve them at request time against whatever folder is configured then, so they are indifferent to import order.",
     "crumbs": [
       "User Guide",
       "Operate",
@@ -60,92 +60,102 @@
     ]
   },
   {
-    "objectID": "reference/template.html",
-    "href": "reference/template.html",
+    "objectID": "reference/template.html#parameters",
+    "href": "reference/template.html#parameters",
     "title": "template()",
-    "section": "",
-    "text": "Decorate a FastAPI view to render its return value through a Chameleon template.\n\n\nUsage\nSource\n\n\ntemplate(template_file: Optional[Union[Callable[..., R], str]] = None, mimetype: str = 'text/html') -&gt; Callable[[Callable[P, R]], Callable[P, R]]\ntemplate(f: Callable[P, R]) -&gt; Callable[P, R]\n\n\nWorks on both sync and async view functions, and can be used three ways:\n@template('home/index.pt')   # explicit template file\n@template()                  # infer the template name\n@template                    # bare form, also infers the name\nWhen no template file is given, the name is inferred as {module}/{function} under the template folder (the module’s last dotted segment and the view’s name), preferring a .html file and falling back to .pt.\nThe decorated view should return a dict (used as the template’s variables). If it returns a fastapi.Response instead, the template is skipped and the response is passed through unchanged. Returning anything else raises FastAPIChameleonException.\n\nExample\n```python\n\n\n\nParameters\n\n\ntemplate_file: Optional[Union[Callable[…, R], str]] = None\n\nThe Chameleon template file (path relative to the template folder). Omit it (or pass None) to infer the name from the view. In the bare @template form this argument receives the view function itself.\n\nmimetype: str = \"text/html\"\n\nThe response media type. Defaults to text/html.\n\n\n\n\n\nReturns\n\n\n\n\nThe decorated view (bare form) or a decorator to apply to the view.",
+    "section": "Parameters",
+    "text": "Parameters\n\n\ntemplate_file: Optional[Union[Callable[…, R], str]] = None\n\nThe Chameleon template file (path relative to the template folder). Omit it (or pass None) to infer the name from the view. In the bare @template form this argument receives the view function itself.\n\nmimetype: str = \"text/html\"\n\nThe response media type. Defaults to text/html.",
     "crumbs": [
       "API Reference",
       "Rendering views",
-      "[template()]{.doc-object-name .doc-function .doc-label .doc-label-function}"
+      "template"
     ]
   },
   {
-    "objectID": "reference/not_found.html",
-    "href": "reference/not_found.html",
+    "objectID": "reference/template.html#returns",
+    "href": "reference/template.html#returns",
+    "title": "template()",
+    "section": "Returns",
+    "text": "Returns\n\n\n\n\nThe decorated view (bare form) or a decorator to apply to the view.",
+    "crumbs": [
+      "API Reference",
+      "Rendering views",
+      "template"
+    ]
+  },
+  {
+    "objectID": "reference/not_found.html#parameters",
+    "href": "reference/not_found.html#parameters",
     "title": "not_found()",
-    "section": "",
-    "text": "Short-circuit the current view and render a friendly 404 page.\n\n\nUsage\nSource\n\n\nnot_found(four04template_file=\"errors/404.pt\")\n\n\nCall this from inside a template()-decorated view when a resource cannot be found. It raises an exception that the decorator catches and turns into an HTTP 404 response rendered from four04template_file. This function never returns normally.\n\nExample\n```python\n\n\n\nParameters\n\n\nfour04template_file: str = \"errors/404.pt\"\n\nThe template to render for the 404 response (path relative to the template folder). Defaults to errors/404.pt.\n\n\n\n\n\nRaises\n\n\n FastAPIChameleonNotFoundException\n\nAlways; this is how the 404 is signalled to the decorator.",
+    "section": "Parameters",
+    "text": "Parameters\n\n\nfour04template_file: str = \"errors/404.pt\"\n\nThe template to render for the 404 response (path relative to the template folder). Defaults to errors/404.pt.",
     "crumbs": [
       "API Reference",
       "Error responses",
-      "[not_found()]{.doc-object-name .doc-function .doc-label .doc-label-function}"
+      "not_found"
     ]
   },
   {
-    "objectID": "reference/global_init.html",
-    "href": "reference/global_init.html",
+    "objectID": "reference/not_found.html#raises",
+    "href": "reference/not_found.html#raises",
+    "title": "not_found()",
+    "section": "Raises",
+    "text": "Raises\n\n\n FastAPIChameleonNotFoundException\n\nAlways; this is how the 404 is signalled to the decorator.",
+    "crumbs": [
+      "API Reference",
+      "Error responses",
+      "not_found"
+    ]
+  },
+  {
+    "objectID": "reference/global_init.html#parameters",
+    "href": "reference/global_init.html#parameters",
     "title": "global_init()",
-    "section": "",
-    "text": "Initialize the Chameleon template engine for your app.\n\n\nUsage\nSource\n\n\nglobal_init(template_folder, auto_reload=False, cache_init=True)\n\n\nCall this once at startup, pointing it at the folder that holds your *.pt templates. Template paths used elsewhere (in template(), response(), not_found(), and generic_error()) are resolved relative to this folder. Call it before the modules that define decorated views are imported, so that template name inference sees the right folder.\n\nExample\n```python\n\n\n\nParameters\n\n\ntemplate_folder: Union[str, os.PathLike[str]]\n\nPath to the folder containing your Chameleon templates, as a str or any os.PathLike such as pathlib.Path.\n\nauto_reload: bool = False\n\nReload templates from disk when they change. Handy in development; leave False in production. Defaults to False.\n\ncache_init: bool = True\n\nWhen True (the default), a second call is a no-op once the engine is already initialized. Pass False to force re-initialization (for example, to switch template folders in tests).\n\n\n\n\n\nRaises\n\n\n FastAPIChameleonException\n\nIf template_folder is empty or is not a directory.",
+    "section": "Parameters",
+    "text": "Parameters\n\n\ntemplate_folder: Union[str, os.PathLike[str]]\n\nPath to the folder containing your Chameleon templates, as a str or any os.PathLike such as pathlib.Path.\n\nauto_reload: bool = False\n\nReload templates from disk when they change. Handy in development; leave False in production. Defaults to False.\n\ncache_init: bool = True\n\nWhen True (the default), a second call is a no-op once the engine is already initialized. Pass False to force re-initialization (for example, to switch template folders in tests).",
     "crumbs": [
       "API Reference",
       "Setup",
-      "[global_init()]{.doc-object-name .doc-function .doc-label .doc-label-function}"
+      "global_init"
     ]
   },
   {
-    "objectID": "reference/exceptions.FastAPIChameleonNotFoundException.html",
-    "href": "reference/exceptions.FastAPIChameleonNotFoundException.html",
-    "title": "exceptions.FastAPIChameleonNotFoundException",
-    "section": "",
-    "text": "Signals a 404 response from inside a decorated view.\n\n\nUsage\nSource\n\n\nexceptions.FastAPIChameleonNotFoundException(\n    message=None, four04template_file=\"errors/404.pt\"\n)\n\n\nRaised by not_found() and caught by the template() decorator, which renders template_file with an HTTP 404 status. You normally raise it indirectly via not_found() rather than constructing it yourself.\n\nExample\n```python\n\n\n\nAttributes\n\n\ntemplate_file: str\n\nThe template to render for the 404 response (the constructor accepts it as four04template_file).\n\nmessage: Optional[str]\n\nThe optional human-readable message describing the error.",
+    "objectID": "reference/global_init.html#raises",
+    "href": "reference/global_init.html#raises",
+    "title": "global_init()",
+    "section": "Raises",
+    "text": "Raises\n\n\n FastAPIChameleonException\n\nIf template_folder is empty or is not a directory.",
+    "crumbs": [
+      "API Reference",
+      "Setup",
+      "global_init"
+    ]
+  },
+  {
+    "objectID": "reference/exceptions.FastAPIChameleonGenericException.html#attributes",
+    "href": "reference/exceptions.FastAPIChameleonGenericException.html#attributes",
+    "title": "exceptions.FastAPIChameleonGenericException",
+    "section": "Attributes",
+    "text": "Attributes\n\n\ntemplate_file: str\n\nThe template to render for the error response.\n\nstatus_code: int\n\nThe HTTP status code to return.\n\nmessage: Optional[str]\n\nThe optional human-readable message describing the error.\n\ntemplate_data: Optional[dict]\n\nOptional variables passed to the template when rendering.",
     "crumbs": [
       "API Reference",
       "Exceptions",
-      "[exceptions.FastAPIChameleonNotFoundException]{.doc-object-name .doc-class .doc-label .doc-label-class}"
+      "exceptions.FastAPIChameleonGenericException"
     ]
   },
   {
-    "objectID": "reference/exceptions.FastAPIChameleonException.html",
-    "href": "reference/exceptions.FastAPIChameleonException.html",
-    "title": "exceptions.FastAPIChameleonException",
+    "objectID": "package-info.html",
+    "href": "package-info.html",
+    "title": "Package Info",
     "section": "",
-    "text": "Base class for every error raised by fastapi-chameleon.\n\n\nUsage\nSource\n\n\nexceptions.FastAPIChameleonException()\n\n\nRaised directly for configuration and rendering problems, such as calling global_init() with a missing or invalid template folder, rendering before global_init() has run, or returning an unsupported type from a decorated view. The control-flow exceptions below subclass it, so catching this type catches them all.\n\nExample\n```python",
-    "crumbs": [
-      "API Reference",
-      "Exceptions",
-      "[exceptions.FastAPIChameleonException]{.doc-object-name .doc-class .doc-label .doc-label-exception}"
-    ]
+    "text": "Package\n\n\nVersion Constraint\n\n\nLast Published\n\n\nPyPI\n\n\n\n\n\n\nfastapi\n\n\n—\n\n\n2026-12-21\n\n\n\n\n\n\n\nchameleon\n\n\n—\n\n\n2026-11-13"
   },
   {
-    "objectID": "license.html",
-    "href": "license.html",
-    "title": "License",
-    "section": "",
-    "text": "▶\n    License features — MIT License\n\n\n\n\n\nPermissions\n\nCommercial use\nModification\nDistribution\nPrivate use\n\n\nConditions\n\nLicense and copyright notice\n\n\nLimitations\n\nLiability\nWarranty\n\n\n\n\nMIT License\n\nCopyright (c) 2020 Michael Kennedy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
-  },
-  {
-    "objectID": "changelog.html",
-    "href": "changelog.html",
-    "title": "Changelog",
-    "section": "",
-    "text": "This changelog is generated automatically from GitHub Releases."
-  },
-  {
-    "objectID": "changelog.html#section",
-    "href": "changelog.html#section",
-    "title": "Changelog",
-    "section": "[0.1.19]",
-    "text": "[0.1.19]\n\nFixed\n\nglobal_init() now accepts any os.PathLike (such as pathlib.Path) as the template folder. Previously a Path passed validation but every render then failed inside Chameleon’s loader with TypeError: 'PosixPath' object is not iterable.\nThe dev optional-dependencies extra is installable on Python 3.10 again: great-docs (which needs 3.11+) now carries a python_version marker.\n\n\n\nDocumentation\n\nNew user guide at https://mkennedy.codes/docs/fastapi-chameleon/user-guide/getting-started.html: Getting Started, Decorating Views, Writing Templates, Friendly Error Pages, Troubleshooting, Testing and CI, Configuration, How It Works, and FAQ. Its pages are included in llms-full.txt.\nReplaced the auto-generated Agent Skill with a hand-written skills/fastapi-chameleon/SKILL.md covering the rules of the package (init order, return contract, where not_found() works, TAL not Jinja) rather than only its API names.\nAdded Example blocks to every public docstring and an entry-point overview to the package docstring.\nREADME links each section to the guide page that expands it, documents Python 3.15 support, and uses Path objects with global_init().\nscripts/build_docs.py now fails when llms.txt, llms-full.txt, or the skill files are missing from the built site.\nThe docs build requires great-docs&gt;=0.17 (pinned in requirements-dev.txt). The 0.13 release that was in the project venv silently drops the package-info page, the lightbox assets, and the Llms-txt lines in robots.txt.\nruff.toml limits Ruff to Python sources and skips docs/ and great-docs/, because Ruff 0.17 formats code blocks inside Markdown by default and would rewrap README and SKILL.md snippets.\ntox.ini adds a py315 environment.\nTidied pyproject.toml: removed the dead [tool.setuptools] table and the unused hatch-vcs build requirement, and corrected the sdist excludes (/example_app never existed, so the example app, docs site, and skill were shipping in the sdist)."
-  },
-  {
-    "objectID": "changelog.html#section-1",
-    "href": "changelog.html#section-1",
-    "title": "Changelog",
-    "section": "[0.1.18]",
-    "text": "[0.1.18]\n\nAdded\n\nShip inline type information to consumers via a py.typed marker (PEP 561), so downstream type checkers can see the package’s annotations.\nNew dev optional-dependencies extra (pip install fastapi-chameleon[dev]) bundling pytest, ty, and pyrefly.\nA full documentation site built with Great Docs (Quarto), published at https://mkennedy.codes/docs/fastapi-chameleon/, including an auto-generated API reference from the package docstrings.\nExpanded PyPI keywords for better discoverability (templating, rendering, decorator, ASGI, Starlette, and more).\n\n\n\nChanged\n\nTightened type hints across the public API so the package now passes both ty and pyrefly cleanly: NoReturn on not_found() / generic_error(), typed decorator wrappers and casts, and annotations on global_init(), clear(), and response().\nRemoved the inaccurate dict element type on **template_data.\nExpanded Sphinx-style docstrings for the public API (template, the internal render path, clear) and added :ivar: documentation to the exception types.\nRewrote README.md with a runnable quick start, full public-API reference, friendly-error and view-testing guides, dev-mode/caching notes, a docs badge, and corrected example-app and contributing instructions."
+    "objectID": "package-info.html#dev",
+    "href": "package-info.html#dev",
+    "title": "Package Info",
+    "section": "dev",
+    "text": "dev\n\n\n\n\nPackage\n\n\nVersion Constraint\n\n\nLast Published\n\n\nPyPI\n\n\n\n\n\n\npytest\n\n\n—\n\n\n2026-10-27\n\n\n\n\n\n\n\nty\n\n\n—\n\n\n2026-12-17\n\n\n\n\n\n\n\npyrefly\n\n\n—\n\n\n2026-12-08"
   },
   {
     "objectID": "index.html",
@@ -201,7 +211,7 @@
     "href": "index.html#api-reference",
     "title": "fastapi-chameleon",
     "section": "API reference",
-    "text": "API reference\nFull, per-function docs are at mkennedy.codes/docs/fastapi-chameleon. The summary below mirrors the public surface.\nEverything public is importable straight from fastapi_chameleon:\n__all__ = ['template', 'global_init', 'not_found', 'response', 'generic_error']\n\n\n\n\n\n\n\n\nFunction\nSignature\nPurpose\n\n\n\n\nglobal_init\nglobal_init(template_folder: str | os.PathLike, auto_reload: bool = False, cache_init: bool = True) -&gt; None\nInitialize the template engine once at startup. No-op if already initialized (unless cache_init=False).\n\n\ntemplate\ntemplate(template_file=None, mimetype='text/html')\nDecorator for view functions. Usable bare, with empty parens, or with an explicit template path.\n\n\nresponse\nresponse(template_file: str, mimetype: str = 'text/html', status_code: int = 200, **template_data) -&gt; fastapi.Response\nRender a template and wrap it in a Response with full manual control.\n\n\nnot_found\nnot_found(four04template_file: str = 'errors/404.pt') -&gt; NoReturn\nAbort the view and render a friendly 404 page (always raises).\n\n\ngeneric_error\ngeneric_error(template_file: str, status_code: int, template_data: Optional[dict] = None) -&gt; NoReturn\nAbort the view and render any error template with any status code (always raises).\n\n\n\nTwo more functions live in fastapi_chameleon.engine (not exported at package level):\n\n\n\n\n\n\n\n\nFunction\nSignature\nPurpose\n\n\n\n\nengine.render\nrender(template_file: str, **template_data) -&gt; str\nRender a template directly to an HTML string.\n\n\nengine.clear\nclear() -&gt; None\nReset the cached loader and template path. The test-isolation hook.\n\n\n\nExceptions, in fastapi_chameleon.exceptions:\n\nFastAPIChameleonException(Exception): base class; also raised for bad global_init input, missing init at render time, and invalid view return types.\nFastAPIChameleonNotFoundException: raised by not_found(); carries .template_file and .message.\nFastAPIChameleonGenericException: raised by generic_error(); carries .template_file, .status_code, .message, and .template_data."
+    "text": "API reference\nFull, per-function docs are at mkennedy.codes/docs/fastapi-chameleon. The summary below mirrors the public surface.\nEverything public is importable straight from fastapi_chameleon:\n__all__ = ['template', 'global_init', 'not_found', 'response', 'generic_error']\n\n\n\nFunction\nSignature\nPurpose\n\n\n\n\nglobal_init\nglobal_init(template_folder: str | os.PathLike, auto_reload: bool = False, cache_init: bool = True) -&gt; None\nInitialize the template engine once at startup. No-op if already initialized (unless cache_init=False).\n\n\ntemplate\ntemplate(template_file=None, mimetype='text/html')\nDecorator for view functions. Usable bare, with empty parens, or with an explicit template path.\n\n\nresponse\nresponse(template_file: str, mimetype: str = 'text/html', status_code: int = 200, **template_data) -&gt; fastapi.Response\nRender a template and wrap it in a Response with full manual control.\n\n\nnot_found\nnot_found(four04template_file: str = 'errors/404.pt') -&gt; NoReturn\nAbort the view and render a friendly 404 page (always raises).\n\n\ngeneric_error\ngeneric_error(template_file: str, status_code: int, template_data: Optional[dict] = None) -&gt; NoReturn\nAbort the view and render any error template with any status code (always raises).\n\n\n\nTwo more functions live in fastapi_chameleon.engine (not exported at package level):\n\n\n\nFunction\nSignature\nPurpose\n\n\n\n\nengine.render\nrender(template_file: str, **template_data) -&gt; str\nRender a template directly to an HTML string.\n\n\nengine.clear\nclear() -&gt; None\nReset the cached loader and template path. The test-isolation hook.\n\n\n\nExceptions, in fastapi_chameleon.exceptions:\n\nFastAPIChameleonException(Exception): base class; also raised for bad global_init input, missing init at render time, and invalid view return types.\nFastAPIChameleonNotFoundException: raised by not_found(); carries .template_file and .message.\nFastAPIChameleonGenericException: raised by generic_error(); carries .template_file, .status_code, .message, and .template_data."
   },
   {
     "objectID": "index.html#dev-mode-caching-and-performance",
@@ -236,7 +246,7 @@
     "href": "index.html#contributing",
     "title": "fastapi-chameleon",
     "section": "Contributing",
-    "text": "Contributing\nPRs and issues are welcome at github.com/mikeckennedy/fastapi-chameleon.\ngit clone https://github.com/mikeckennedy/fastapi-chameleon.git\ncd fastapi-chameleon\npython -m venv venv && source venv/bin/activate\npip install -e \".[dev]\"   # pytest + ty + pyrefly (+ great-docs on Python 3.11+)\npytest\nCode style is enforced with Ruff (ruff.toml: 120-character lines, single quotes), and the package is type-checked with ty and pyrefly. Please run the full check before submitting:\nruff check .\nty check fastapi_chameleon\npyrefly check fastapi_chameleon\npytest\n(The requirements-dev.txt file additionally pulls in great-docs, uvicorn, and hatchling for building the documentation site and the package.)"
+    "text": "Contributing\nPRs and issues are welcome at github.com/mikeckennedy/fastapi-chameleon.\ngit clone https://github.com/mikeckennedy/fastapi-chameleon.git\ncd fastapi-chameleon\npython -m venv venv && source venv/bin/activate\npip install -e \".[dev]\"   # pytest + ty + pyrefly\npytest\nCode style is enforced with Ruff (ruff.toml: 120-character lines, single quotes), and the package is type-checked with ty and pyrefly. Please run the full check before submitting:\nruff check .\nty check fastapi_chameleon\npyrefly check fastapi_chameleon\npytest\n(The requirements-dev.txt file additionally pulls in uvicorn and hatchling for running the example and building the package. scripts/build_docs.py builds the documentation site with the latest Great Docs, which it runs with uvx.)"
   },
   {
     "objectID": "index.html#license",
@@ -246,41 +256,79 @@
     "text": "License\nMIT. See LICENSE.\nCreated by Michael Kennedy of Talk Python."
   },
   {
-    "objectID": "package-info.html",
-    "href": "package-info.html",
-    "title": "Package Info",
+    "objectID": "changelog.html",
+    "href": "changelog.html",
+    "title": "Changelog",
     "section": "",
-    "text": "Package\nVersion Constraint\nLast Published\nPyPI\n\n\n\n\nfastapi\n—\n2026-12-03\n\n\n\nchameleon\n—\n2026-11-13"
+    "text": "This changelog is generated automatically from GitHub Releases."
   },
   {
-    "objectID": "package-info.html#dev",
-    "href": "package-info.html#dev",
-    "title": "Package Info",
-    "section": "dev",
-    "text": "dev\n\n\n\nPackage\nVersion Constraint\nEnvironment Marker\nLast Published\nPyPI\n\n\n\n\npytest\n—\n\n2026-10-27\n\n\n\nty\n—\n\n2026-12-03\n\n\n\npyrefly\n—\n\n2026-12-03\n\n\n\ngreat-docs\n—\npython_version &gt;= \"3.11\"\n2026-08-13"
+    "objectID": "changelog.html#section",
+    "href": "changelog.html#section",
+    "title": "Changelog",
+    "section": "[0.1.19]",
+    "text": "[0.1.19]\n\nFixed\n\nglobal_init() now accepts any os.PathLike (such as pathlib.Path) as the template folder. Previously a Path passed validation but every render then failed inside Chameleon’s loader with TypeError: 'PosixPath' object is not iterable.\nThe dev optional-dependencies extra is installable on Python 3.10 again: great-docs (which needs 3.11+) now carries a python_version marker.\n\n\n\nDocumentation\n\nNew user guide at https://mkennedy.codes/docs/fastapi-chameleon/user-guide/getting-started.html: Getting Started, Decorating Views, Writing Templates, Friendly Error Pages, Troubleshooting, Testing and CI, Configuration, How It Works, and FAQ. Its pages are included in llms-full.txt.\nReplaced the auto-generated Agent Skill with a hand-written skills/fastapi-chameleon/SKILL.md covering the rules of the package (init order, return contract, where not_found() works, TAL not Jinja) rather than only its API names.\nAdded Example blocks to every public docstring and an entry-point overview to the package docstring.\nREADME links each section to the guide page that expands it, documents Python 3.15 support, and uses Path objects with global_init().\nscripts/build_docs.py now fails when llms.txt, llms-full.txt, or the skill files are missing from the built site.\nThe docs build requires great-docs&gt;=0.17 (pinned in requirements-dev.txt). The 0.13 release that was in the project venv silently drops the package-info page, the lightbox assets, and the Llms-txt lines in robots.txt.\nruff.toml limits Ruff to Python sources and skips docs/ and great-docs/, because Ruff 0.17 formats code blocks inside Markdown by default and would rewrap README and SKILL.md snippets.\ntox.ini adds a py315 environment.\nTidied pyproject.toml: removed the dead [tool.setuptools] table and the unused hatch-vcs build requirement, and corrected the sdist excludes (/example_app never existed, so the example app, docs site, and skill were shipping in the sdist)."
   },
   {
-    "objectID": "reference/exceptions.FastAPIChameleonGenericException.html",
-    "href": "reference/exceptions.FastAPIChameleonGenericException.html",
-    "title": "exceptions.FastAPIChameleonGenericException",
+    "objectID": "changelog.html#section-1",
+    "href": "changelog.html#section-1",
+    "title": "Changelog",
+    "section": "[0.1.18]",
+    "text": "[0.1.18]\n\nAdded\n\nShip inline type information to consumers via a py.typed marker (PEP 561), so downstream type checkers can see the package’s annotations.\nNew dev optional-dependencies extra (pip install fastapi-chameleon[dev]) bundling pytest, ty, and pyrefly.\nA full documentation site built with Great Docs (Quarto), published at https://mkennedy.codes/docs/fastapi-chameleon/, including an auto-generated API reference from the package docstrings.\nExpanded PyPI keywords for better discoverability (templating, rendering, decorator, ASGI, Starlette, and more).\n\n\n\nChanged\n\nTightened type hints across the public API so the package now passes both ty and pyrefly cleanly: NoReturn on not_found() / generic_error(), typed decorator wrappers and casts, and annotations on global_init(), clear(), and response().\nRemoved the inaccurate dict element type on **template_data.\nExpanded Sphinx-style docstrings for the public API (template, the internal render path, clear) and added :ivar: documentation to the exception types.\nRewrote README.md with a runnable quick start, full public-API reference, friendly-error and view-testing guides, dev-mode/caching notes, a docs badge, and corrected example-app and contributing instructions."
+  },
+  {
+    "objectID": "license.html",
+    "href": "license.html",
+    "title": "License",
     "section": "",
-    "text": "Signals an arbitrary error response from inside a decorated view.\n\n\nUsage\nSource\n\n\nexceptions.FastAPIChameleonGenericException(\n    template_file, status_code, message=None, template_data=None\n)\n\n\nRaised by generic_error() and caught by the template() decorator, which renders template_file with the chosen status_code. You normally raise it indirectly via generic_error() rather than constructing it yourself.\n\nExample\n```python\n\n\n\nAttributes\n\n\ntemplate_file: str\n\nThe template to render for the error response.\n\nstatus_code: int\n\nThe HTTP status code to return.\n\nmessage: Optional[str]\n\nThe optional human-readable message describing the error.\n\ntemplate_data: Optional[dict]\n\nOptional variables passed to the template when rendering.",
+    "text": "▶\n    License features — MIT License\n\n\n\n\n\nPermissions\n\nCommercial use\nModification\nDistribution\nPrivate use\n\n\nConditions\n\nLicense and copyright notice\n\n\nLimitations\n\nLiability\nWarranty\n\n\n\n\nMIT License\n\nCopyright (c) 2020 Michael Kennedy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+  },
+  {
+    "objectID": "reference/exceptions.FastAPIChameleonException.html",
+    "href": "reference/exceptions.FastAPIChameleonException.html",
+    "title": "exceptions.FastAPIChameleonException",
+    "section": "",
+    "text": "Base class for every error raised by fastapi-chameleon.\n\n\nUsage\nSource\n\n\nexceptions.FastAPIChameleonException()\n\n\nRaised directly for configuration and rendering problems, such as calling global_init() with a missing or invalid template folder, rendering before global_init() has run, or returning an unsupported type from a decorated view. The control-flow exceptions below subclass it, so catching this type catches them all.\nExample:\ntry:\n    fastapi_chameleon.global_init(settings.template_folder)\nexcept FastAPIChameleonException as e:\n    raise SystemExit(f'Template folder problem: {e}')",
     "crumbs": [
       "API Reference",
       "Exceptions",
-      "[exceptions.FastAPIChameleonGenericException]{.doc-object-name .doc-class .doc-label .doc-label-class}"
+      "exceptions.FastAPIChameleonException"
     ]
   },
   {
-    "objectID": "reference/generic_error.html",
-    "href": "reference/generic_error.html",
+    "objectID": "reference/exceptions.FastAPIChameleonNotFoundException.html#attributes",
+    "href": "reference/exceptions.FastAPIChameleonNotFoundException.html#attributes",
+    "title": "exceptions.FastAPIChameleonNotFoundException",
+    "section": "Attributes",
+    "text": "Attributes\n\n\ntemplate_file: str\n\nThe template to render for the 404 response (the constructor accepts it as four04template_file).\n\nmessage: Optional[str]\n\nThe optional human-readable message describing the error.",
+    "crumbs": [
+      "API Reference",
+      "Exceptions",
+      "exceptions.FastAPIChameleonNotFoundException"
+    ]
+  },
+  {
+    "objectID": "reference/generic_error.html#parameters",
+    "href": "reference/generic_error.html#parameters",
     "title": "generic_error()",
-    "section": "",
-    "text": "Short-circuit the current view and render an error page with a custom status code.\n\n\nUsage\nSource\n\n\ngeneric_error(template_file, status_code, template_data=None)\n\n\nLike not_found(), but for any error: call it from inside a template()-decorated view to render template_file with the HTTP status_code you choose (for example 401 or 500). The decorator catches the raised exception and builds the response. This function never returns normally.\n\nExample\n```python\n\n\n\nParameters\n\n\ntemplate_file: str\n\nThe error template to render (path relative to the template folder).\n\nstatus_code: int\n\nThe HTTP status code to return (for example fastapi.status.HTTP_401_UNAUTHORIZED).\n\ntemplate_data: dict = None\n\nOptional variables passed to the template. Defaults to None (an empty context).\n\n\n\n\n\nRaises\n\n\n FastAPIChameleonGenericException\n\nAlways; this is how the error is signalled to the decorator.",
+    "section": "Parameters",
+    "text": "Parameters\n\n\ntemplate_file: str\n\nThe error template to render (path relative to the template folder).\n\nstatus_code: int\n\nThe HTTP status code to return (for example fastapi.status.HTTP_401_UNAUTHORIZED).\n\ntemplate_data: dict = None\n\nOptional variables passed to the template. Defaults to None (an empty context).",
     "crumbs": [
       "API Reference",
       "Error responses",
-      "[generic_error()]{.doc-object-name .doc-function .doc-label .doc-label-function}"
+      "generic_error"
+    ]
+  },
+  {
+    "objectID": "reference/generic_error.html#raises",
+    "href": "reference/generic_error.html#raises",
+    "title": "generic_error()",
+    "section": "Raises",
+    "text": "Raises\n\n\n FastAPIChameleonGenericException\n\nAlways; this is how the error is signalled to the decorator.",
+    "crumbs": [
+      "API Reference",
+      "Error responses",
+      "generic_error"
     ]
   },
   {
@@ -288,22 +336,90 @@
     "href": "reference/index.html",
     "title": "API Reference",
     "section": "",
-    "text": "Everything fastapi-chameleon exposes: the template decorator, app setup, error helpers, and the exception types.\n\n\nSetup\n\nPoint the library at your Chameleon templates folder once at app startup.\n\n\nglobal_init()\n\nInitialize the Chameleon template engine for your app.\n\n\n\n\nRendering views\n\nDecorate FastAPI view functions to render templates, or build a response directly.\n\n\ntemplate()\n\nDecorate a FastAPI view to render its return value through a Chameleon template.\n\nresponse()\n\nRender a template and return it as a FastAPI response directly.\n\n\n\n\nError responses\n\nShort-circuit a view to render a friendly error page with the right status code.\n\n\nnot_found()\n\nShort-circuit the current view and render a friendly 404 page.\n\ngeneric_error()\n\nShort-circuit the current view and render an error page with a custom status code.\n\n\n\n\nExceptions\n\nException types raised by the library (the error helpers raise these internally).\n\n\nexceptions.FastAPIChameleonException\n\nBase class for every error raised by fastapi-chameleon.\n\nexceptions.FastAPIChameleonNotFoundException\n\nSignals a 404 response from inside a decorated view.\n\nexceptions.FastAPIChameleonGenericException\n\nSignals an arbitrary error response from inside a decorated view.",
+    "text": "Everything fastapi-chameleon exposes: the template decorator, app setup, error helpers, and the exception types.",
     "crumbs": [
       "API Reference",
       "API Index"
     ]
   },
   {
-    "objectID": "reference/response.html",
-    "href": "reference/response.html",
+    "objectID": "reference/index.html#setup",
+    "href": "reference/index.html#setup",
+    "title": "API Reference",
+    "section": "Setup",
+    "text": "Setup\n\nPoint the library at your Chameleon templates folder once at app startup.\n\n\nglobal_init()\n\nInitialize the Chameleon template engine for your app.",
+    "crumbs": [
+      "API Reference",
+      "API Index"
+    ]
+  },
+  {
+    "objectID": "reference/index.html#rendering-views",
+    "href": "reference/index.html#rendering-views",
+    "title": "API Reference",
+    "section": "Rendering views",
+    "text": "Rendering views\n\nDecorate FastAPI view functions to render templates, or build a response directly.\n\n\ntemplate()\n\nDecorate a FastAPI view to render its return value through a Chameleon template.\n\nresponse()\n\nRender a template and return it as a FastAPI response directly.",
+    "crumbs": [
+      "API Reference",
+      "API Index"
+    ]
+  },
+  {
+    "objectID": "reference/index.html#error-responses",
+    "href": "reference/index.html#error-responses",
+    "title": "API Reference",
+    "section": "Error responses",
+    "text": "Error responses\n\nShort-circuit a view to render a friendly error page with the right status code.\n\n\nnot_found()\n\nShort-circuit the current view and render a friendly 404 page.\n\ngeneric_error()\n\nShort-circuit the current view and render an error page with a custom status code.",
+    "crumbs": [
+      "API Reference",
+      "API Index"
+    ]
+  },
+  {
+    "objectID": "reference/index.html#exceptions",
+    "href": "reference/index.html#exceptions",
+    "title": "API Reference",
+    "section": "Exceptions",
+    "text": "Exceptions\n\nException types raised by the library (the error helpers raise these internally).\n\n\nexceptions.FastAPIChameleonException\n\nBase class for every error raised by fastapi-chameleon.\n\nexceptions.FastAPIChameleonNotFoundException\n\nSignals a 404 response from inside a decorated view.\n\nexceptions.FastAPIChameleonGenericException\n\nSignals an arbitrary error response from inside a decorated view.",
+    "crumbs": [
+      "API Reference",
+      "API Index"
+    ]
+  },
+  {
+    "objectID": "reference/response.html#parameters",
+    "href": "reference/response.html#parameters",
     "title": "response()",
-    "section": "",
-    "text": "Render a template and return it as a FastAPI response directly.\n\n\nUsage\nSource\n\n\nresponse(template_file, mimetype=\"text/html\", status_code=200, **template_data)\n\n\nUse this when you want a rendered Response without the template() decorator, for example to return a fully-formed response from a view that does its own branching. Requires global_init() to have been called first.\n\nExample\n```python\n\n\n\nParameters\n\n\ntemplate_file: str\n\nThe Chameleon template file to render (path relative to the template folder, *.pt).\n\nmimetype: str = \"text/html\"\n\nThe response media type. Defaults to text/html.\n\nstatus_code: int = 200\n\nThe HTTP status code for the response. Defaults to 200.\n\ntemplate_data={}\n\nKeyword arguments passed through to the template as variables.\n\n\n\n\n\nReturns\n\n\n fastapi.Response\n\nA fastapi.Response containing the rendered template, with the given media type and status code.\n\n\n\n\n\nRaises\n\n\n FastAPIChameleonException\n\nIf global_init() has not been called.",
+    "section": "Parameters",
+    "text": "Parameters\n\n\ntemplate_file: str\n\nThe Chameleon template file to render (path relative to the template folder, *.pt).\n\nmimetype: str = \"text/html\"\n\nThe response media type. Defaults to text/html.\n\nstatus_code: int = 200\n\nThe HTTP status code for the response. Defaults to 200.\n\ntemplate_data={}\n\nKeyword arguments passed through to the template as variables.",
     "crumbs": [
       "API Reference",
       "Rendering views",
-      "[response()]{.doc-object-name .doc-function .doc-label .doc-label-function}"
+      "response"
+    ]
+  },
+  {
+    "objectID": "reference/response.html#returns",
+    "href": "reference/response.html#returns",
+    "title": "response()",
+    "section": "Returns",
+    "text": "Returns\n\n\n fastapi.Response\n\nA fastapi.Response containing the rendered template, with the given media type and status code.",
+    "crumbs": [
+      "API Reference",
+      "Rendering views",
+      "response"
+    ]
+  },
+  {
+    "objectID": "reference/response.html#raises",
+    "href": "reference/response.html#raises",
+    "title": "response()",
+    "section": "Raises",
+    "text": "Raises\n\n\n FastAPIChameleonException\n\nIf global_init() has not been called.",
+    "crumbs": [
+      "API Reference",
+      "Rendering views",
+      "response"
     ]
   },
   {
@@ -318,7 +434,7 @@
     "href": "user-guide/error-pages.html",
     "title": "Friendly Error Pages",
     "section": "",
-    "text": "Somewhere out there is a customer with a bookmark to a Shelf Life book that sold last Tuesday. When they click it, FastAPI’s instinct is to answer {\"detail\": \"Not Found\"}. Accurate, and about as welcoming as a locked door with a sticky note on it.\nA website should say sorry in HTML. It should keep the header and the search box, suggest a few similar books, and look like the rest of the site. fastapi-chameleon gives you two functions for that: not_found() for the everyday 404, and generic_error() for every other status code you might need.\n\nA friendly 404\n@router.get('/catalog/item/{item_id}')\n@fastapi_chameleon.template('catalog/item.pt')\nasync def item(item_id: int):\n    item = service.get_item_by_id(item_id)\n    if not item:\n        fastapi_chameleon.not_found()\n\n    return item.model_dump()\nRead that again and notice what is missing. There is no return in front of not_found(), and there is no else. The call does not come back. It renders templates/errors/404.pt with status 404 and the rest of the function never runs.\nTo use a different template:\nfastapi_chameleon.not_found(four04template_file='errors/custom_404.pt')\nThe 404 template is rendered with an empty model, so it cannot show request-specific data such as the title that was searched for. Keep it static, or reach for generic_error() when the page needs variables.\n\n\nAny status code with generic_error()\nNot every refusal is a 404. A book held for staff review should produce a 403, and the page should be able to say why:\n@router.get('/catalog/item/{item_id}')\n@fastapi_chameleon.template('catalog/item.pt')\nasync def item(item_id: int):\n    item = service.get_item_by_id(item_id)\n    if not item.visible_to(current_user):\n        fastapi_chameleon.generic_error('errors/forbidden.pt', fastapi.status.HTTP_403_FORBIDDEN)\n\n    return item.model_dump()\nPass data to the error template with template_data:\nfastapi_chameleon.generic_error('errors/500.pt', 500, template_data={'detail': 'Something went sideways.'})\n\n\nHow they work, and where they work\nBoth functions are emergency exits. They always raise. not_found() raises FastAPIChameleonNotFoundException and generic_error() raises FastAPIChameleonGenericException. The @template decorator, sitting at the top of the call, catches those two exceptions and renders the error template with the right status.\nBecause the decorator does the catching, the exit can be pulled from anywhere below a decorated view. Shelf Life’s service.get_item_by_id() could call not_found() itself, three layers down from the route, and the customer would still get the page. No status codes threaded back up through return values, no Optional sprinkled across every layer. Execution stops at the call, and the decorator takes it from there.\nThe flip side follows directly. The exit only works if there is a decorated view above it to catch the exception. Call not_found() from an undecorated route, from middleware, or from a FastAPI dependency and nothing is listening. FastAPI sees an unhandled exception and returns a bare 500 Internal Server Error. In those places, decorate the route or raise fastapi.HTTPException instead.\n\n\nWhat the error response looks like\n\n\n\n\n\n\n\n\n\nnot_found()\ngeneric_error()\n\n\n\n\nStatus\nalways 404\nthe status_code you pass\n\n\nTemplate\nerrors/404.pt by default, or the one you name\nthe one you name\n\n\nModel\nempty\ntemplate_data, or empty if omitted\n\n\nContent type\ntext/html\ntext/html\n\n\n\nThe decorator’s mimetype does not apply to error pages. A view decorated with mimetype='application/xml' still delivers its 404 as text/html, because the person reading it is in a browser.\nOne last thing to set up before the first not_found() call: create templates/errors/404.pt. If the error template itself is missing, Chameleon raises ValueError while trying to render it and the client sees a 500. An error page that errors is a small tragedy, and an avoidable one.\n\n\nReference\n\nnot_found()\ngeneric_error()\nFastAPIChameleonNotFoundException and FastAPIChameleonGenericException",
+    "text": "Somewhere out there is a customer with a bookmark to a Shelf Life book that sold last Tuesday. When they click it, FastAPI’s instinct is to answer {\"detail\": \"Not Found\"}. Accurate, and about as welcoming as a locked door with a sticky note on it.\nA website should say sorry in HTML. It should keep the header and the search box, suggest a few similar books, and look like the rest of the site. fastapi-chameleon gives you two functions for that: not_found() for the everyday 404, and generic_error() for every other status code you might need.\n\nA friendly 404\n@router.get('/catalog/item/{item_id}')\n@fastapi_chameleon.template('catalog/item.pt')\nasync def item(item_id: int):\n    item = service.get_item_by_id(item_id)\n    if not item:\n        fastapi_chameleon.not_found()\n\n    return item.model_dump()\nRead that again and notice what is missing. There is no return in front of not_found(), and there is no else. The call does not come back. It renders templates/errors/404.pt with status 404 and the rest of the function never runs.\nTo use a different template:\nfastapi_chameleon.not_found(four04template_file='errors/custom_404.pt')\nThe 404 template is rendered with an empty model, so it cannot show request-specific data such as the title that was searched for. Keep it static, or reach for generic_error() when the page needs variables.\n\n\nAny status code with generic_error()\nNot every refusal is a 404. A book held for staff review should produce a 403, and the page should be able to say why:\n@router.get('/catalog/item/{item_id}')\n@fastapi_chameleon.template('catalog/item.pt')\nasync def item(item_id: int):\n    item = service.get_item_by_id(item_id)\n    if not item.visible_to(current_user):\n        fastapi_chameleon.generic_error('errors/forbidden.pt', fastapi.status.HTTP_403_FORBIDDEN)\n\n    return item.model_dump()\nPass data to the error template with template_data:\nfastapi_chameleon.generic_error('errors/500.pt', 500, template_data={'detail': 'Something went sideways.'})\n\n\nHow they work, and where they work\nBoth functions are emergency exits. They always raise. not_found() raises FastAPIChameleonNotFoundException and generic_error() raises FastAPIChameleonGenericException. The @template decorator, sitting at the top of the call, catches those two exceptions and renders the error template with the right status.\nBecause the decorator does the catching, the exit can be pulled from anywhere below a decorated view. Shelf Life’s service.get_item_by_id() could call not_found() itself, three layers down from the route, and the customer would still get the page. No status codes threaded back up through return values, no Optional sprinkled across every layer. Execution stops at the call, and the decorator takes it from there.\nThe flip side follows directly. The exit only works if there is a decorated view above it to catch the exception. Call not_found() from an undecorated route, from middleware, or from a FastAPI dependency and nothing is listening. FastAPI sees an unhandled exception and returns a bare 500 Internal Server Error. In those places, decorate the route or raise fastapi.HTTPException instead.\n\n\nWhat the error response looks like\n\n\n\n\nnot_found()\ngeneric_error()\n\n\n\n\nStatus\nalways 404\nthe status_code you pass\n\n\nTemplate\nerrors/404.pt by default, or the one you name\nthe one you name\n\n\nModel\nempty\ntemplate_data, or empty if omitted\n\n\nContent type\ntext/html\ntext/html\n\n\n\nThe decorator’s mimetype does not apply to error pages. A view decorated with mimetype='application/xml' still delivers its 404 as text/html, because the person reading it is in a browser.\nOne last thing to set up before the first not_found() call: create templates/errors/404.pt. If the error template itself is missing, Chameleon raises ValueError while trying to render it and the client sees a 500. An error page that errors is a small tragedy, and an avoidable one.\n\n\nReference\n\nnot_found()\ngeneric_error()\nFastAPIChameleonNotFoundException and FastAPIChameleonGenericException",
     "crumbs": [
       "User Guide",
       "Get started",

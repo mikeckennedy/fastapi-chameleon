@@ -2,8 +2,7 @@
 
 Here is the pleasant secret of this package: a decorated view is still just a Python function. No server, no port, no `TestClient`, no fixture that spins up an app. You call the view, you get back a `fastapi.Response`, and you look inside it. This is how the package tests itself, and it is how Shelf Life's test suite runs in well under a second.
 
-
-# A fixture for the engine
+## A fixture for the engine
 
 The engine is module-global, one per process, so tests need two things from a fixture: initialise it before the test, and clear it afterwards so the next test starts clean.
 
@@ -28,8 +27,7 @@ Two details keep this reliable:
 - [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) ignores repeat calls by default. If a test calls it directly with a different folder, pass `cache_init=False`.
 - Always clear in teardown. A test that asserts "rendering before [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) raises" will pass or fail depending on which test ran before it otherwise, and flaky tests that depend on ordering are the kind you only notice in CI on a Friday.
 
-
-# Calling views directly
+## Calling views directly
 
 ``` python
 # test_views.py
@@ -72,8 +70,7 @@ def test_missing_item_gives_404(setup_global_template):
 
 Pass view arguments positionally or by keyword, exactly as FastAPI would. Async views are one `asyncio.run()` away. If a view takes a `Request`, build one with `fastapi.Request(scope)` or use `TestClient` for that particular test.
 
-
-# Through FastAPI
+## Through FastAPI
 
 When the thing under test is the routing, the dependencies, or the middleware rather than the view, use FastAPI's `TestClient` against the real app. Decorated views need nothing special:
 
@@ -92,8 +89,7 @@ def test_home_page():
 
 Make sure [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) runs when `my_app.main` is imported, or call it in a session fixture before the app is created.
 
-
-# CI
+## CI
 
 The package has no compiled parts and two dependencies, so CI is a pytest run per interpreter and nothing more. A GitHub Actions matrix:
 

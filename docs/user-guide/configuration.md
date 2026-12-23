@@ -2,8 +2,7 @@
 
 There is pleasingly little to configure. One function, three parameters, and no environment variables, settings files, or command-line flags hiding behind them. Everything the engine knows, it learned from a single [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) call at startup.
 
-
-# [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) parameters
+## `global_init()` parameters
 
 | Parameter | Type | Default | Effect |
 |----|----|----|----|
@@ -13,8 +12,7 @@ There is pleasingly little to configure. One function, three parameters, and no 
 
 Every row in that table was checked against the source and then by running it. The `auto_reload` flag is handed straight to Chameleon's `PageTemplateLoader`, so its behaviour is Chameleon's behaviour.
 
-
-# Calling [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) more than once
+## Calling `global_init()` more than once
 
 This is the one place people get tripped up, because the default is to politely ignore you.
 
@@ -26,8 +24,7 @@ This is the one place people get tripped up, because the default is to politely 
 
 The consequence: you cannot flip `auto_reload` by calling [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) a second time with the defaults. The engine will keep whatever it was told first. Pass `cache_init=False`, or call `fastapi_chameleon.engine.clear()` and start over. This design is deliberate. It means a library or a plugin that calls [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) defensively cannot stomp on the app's own configuration.
 
-
-# Development versus production
+## Development versus production
 
 ``` python
 import os
@@ -43,8 +40,7 @@ fastapi_chameleon.global_init(BASE_DIR / 'templates', auto_reload=dev_mode)
 
 With `auto_reload=False`, Chameleon compiles each template to Python the first time it is used and reuses that compiled version for the life of the process. Rendering a page becomes a function call, which is why Chameleon has a reputation for speed. That is the setting you want under load. With `auto_reload=True`, every use checks the file's modification time first. Cheap, but not free, and pointless on a server where nobody is editing templates.
 
-
-# The decorator
+## The decorator
 
 `@template(template_file=None, mimetype='text/html')` has two options:
 
@@ -55,8 +51,7 @@ With `auto_reload=False`, Chameleon compiles each template to Python the first t
 
 There is no `status_code` parameter on the decorator, and that is on purpose. A rendered dict is always a `200`. For another status use [response()](../reference/response.md#fastapi_chameleon.response), and for error pages use [generic_error()](../reference/generic_error.md#fastapi_chameleon.generic_error), each of which makes the status visible at the call site instead of hiding it in a decorator argument.
 
-
-# Where [global_init()](../reference/global_init.md#fastapi_chameleon.global_init) goes
+## Where `global_init()` goes
 
 Call it at import time in the module that creates the app, before the view modules are imported. When views live in their own module, the order looks like this:
 
