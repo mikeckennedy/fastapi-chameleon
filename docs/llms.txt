@@ -29,3 +29,28 @@
 - [exceptions.FastAPIChameleonException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonException.html): Base class for every error raised by fastapi-chameleon
 - [exceptions.FastAPIChameleonNotFoundException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonNotFoundException.html): Signals a 404 response from inside a decorated view
 - [exceptions.FastAPIChameleonGenericException](https://mkennedy.codes/docs/fastapi-chameleon/reference/exceptions.FastAPIChameleonGenericException.html): Signals an arbitrary error response from inside a decorated view
+
+### User Guide
+
+#### Get started
+
+- [Getting Started](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/getting-started.html)
+- [Decorating Views](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/views.html)
+- [Writing Templates](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/templates.html)
+- [Friendly Error Pages](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/error-pages.html)
+
+#### Operate
+
+- [Troubleshooting](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/troubleshooting.html)
+- [Testing and CI](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/testing.html)
+- [Configuration](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/configuration.html)
+
+#### Understand
+
+- [How It Works](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/how-it-works.html)
+- [FAQ](https://mkennedy.codes/docs/fastapi-chameleon/user-guide/faq.html)
+
+### Agent Skill and Full Context
+
+- [Agent Skill (SKILL.md)](https://mkennedy.codes/docs/fastapi-chameleon/skill.md): how to use the package, in one page for AI agents
+- [Full Documentation (llms-full.txt)](https://mkennedy.codes/docs/fastapi-chameleon/llms-full.txt): the API reference and guide in one file

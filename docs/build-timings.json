@@ -1,125 +1,125 @@
 {
-  "build_time": "2026-12-23T01:34:08Z",
-  "total_seconds": 8.597,
+  "build_time": "2026-12-23T01:44:28Z",
+  "total_seconds": 9.193,
   "pages": [
     {
       "page": "changelog.qmd",
-      "seconds": 1.349,
-      "frozen": false
-    },
-    {
-      "page": "index.qmd",
-      "seconds": 0.678,
+      "seconds": 1.299,
       "frozen": false
     },
     {
       "page": "user-guide/views.qmd",
-      "seconds": 0.483,
+      "seconds": 0.708,
       "frozen": false
     },
     {
       "page": "user-guide/templates.qmd",
-      "seconds": 0.462,
+      "seconds": 0.645,
       "frozen": false
     },
     {
-      "page": "reference/not_found.qmd",
-      "seconds": 0.369,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/troubleshooting.qmd",
-      "seconds": 0.327,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/configuration.qmd",
-      "seconds": 0.306,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/getting-started.qmd",
-      "seconds": 0.304,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/error-pages.qmd",
-      "seconds": 0.295,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/how-it-works.qmd",
-      "seconds": 0.282,
+      "page": "index.qmd",
+      "seconds": 0.63,
       "frozen": false
     },
     {
       "page": "user-guide/testing.qmd",
-      "seconds": 0.282,
+      "seconds": 0.386,
       "frozen": false
     },
     {
-      "page": "reference/response.qmd",
-      "seconds": 0.281,
-      "frozen": false
-    },
-    {
-      "page": "reference/template.qmd",
-      "seconds": 0.279,
+      "page": "user-guide/troubleshooting.qmd",
+      "seconds": 0.374,
       "frozen": false
     },
     {
       "page": "user-guide/faq.qmd",
-      "seconds": 0.279,
+      "seconds": 0.367,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/getting-started.qmd",
+      "seconds": 0.357,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/error-pages.qmd",
+      "seconds": 0.342,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/how-it-works.qmd",
+      "seconds": 0.334,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/configuration.qmd",
+      "seconds": 0.326,
       "frozen": false
     },
     {
       "page": "skills.qmd",
-      "seconds": 0.277,
+      "seconds": 0.288,
+      "frozen": false
+    },
+    {
+      "page": "reference/template.qmd",
+      "seconds": 0.284,
       "frozen": false
     },
     {
       "page": "reference/global_init.qmd",
-      "seconds": 0.273,
-      "frozen": false
-    },
-    {
-      "page": "reference/generic_error.qmd",
-      "seconds": 0.271,
-      "frozen": false
-    },
-    {
-      "page": "package-info.qmd",
-      "seconds": 0.27,
-      "frozen": false
-    },
-    {
-      "page": "license.qmd",
-      "seconds": 0.265,
-      "frozen": false
-    },
-    {
-      "page": "reference/exceptions.FastAPIChameleonGenericException.qmd",
-      "seconds": 0.261,
+      "seconds": 0.278,
       "frozen": false
     },
     {
       "page": "reference/index.qmd",
-      "seconds": 0.259,
+      "seconds": 0.274,
       "frozen": false
     },
     {
-      "page": "reference/exceptions.FastAPIChameleonException.qmd",
-      "seconds": 0.255,
+      "page": "reference/generic_error.qmd",
+      "seconds": 0.272,
+      "frozen": false
+    },
+    {
+      "page": "reference/response.qmd",
+      "seconds": 0.271,
       "frozen": false
     },
     {
       "page": "reference/exceptions.FastAPIChameleonNotFoundException.qmd",
-      "seconds": 0.254,
+      "seconds": 0.266,
+      "frozen": false
+    },
+    {
+      "page": "reference/exceptions.FastAPIChameleonGenericException.qmd",
+      "seconds": 0.264,
+      "frozen": false
+    },
+    {
+      "page": "package-info.qmd",
+      "seconds": 0.26,
+      "frozen": false
+    },
+    {
+      "page": "reference/exceptions.FastAPIChameleonException.qmd",
+      "seconds": 0.247,
+      "frozen": false
+    },
+    {
+      "page": "reference/not_found.qmd",
+      "seconds": 0.242,
       "frozen": false
     },
     {
       "page": "reference/gd-sidebar-reference.qmd",
-      "seconds": 0.236,
+      "seconds": 0.241,
+      "frozen": false
+    },
+    {
+      "page": "license.qmd",
+      "seconds": 0.238,
       "frozen": false
     }
   ]
